@@ -1,0 +1,8 @@
+# Paths that run code on contributors' machines or in CI, or that the owner manages directly.
+/.github/      @stand-sure
+/.claude/      @stand-sure
+/scripts/      @stand-sure
+/support/      @stand-sure
+/Package.swift @stand-sure
+/LICENSE       @stand-sure
+/TRADEMARKS.md @stand-sure

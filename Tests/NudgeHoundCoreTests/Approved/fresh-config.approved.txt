@@ -1,0 +1,8 @@
+{
+  "port" : 47823,
+  "quietHours" : {
+    "end" : "07:00",
+    "start" : "22:00"
+  },
+  "token" : "test-token-for-nudgehound-tests"
+}

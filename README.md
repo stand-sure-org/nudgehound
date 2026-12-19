@@ -1,5 +1,132 @@
-# NudgeHound
+# NudgeHound™
 
-A Mac menu-bar dog that pops up over everything for light reminders, fired by a local API or a dropped file.
+A Mac menu-bar dog that walks onto your screen, over every app and every Space, to nudge you:
+eat something, take a break, look at something suspicious, or come back because something needs you.
 
-See [TRADEMARKS.md](TRADEMARKS.md) for use of the name and the dog. Code is under the [MIT license](LICENSE).
+It doesn't run on a timer. Something calls it: a local HTTP request or a JSON file dropped in a folder.
+Scripts, cron jobs and coding agents can all fetch the dog.
+
+This is a proof of concept. See [what's left](#whats-left) at the end.
+
+## How it works
+
+```mermaid
+flowchart LR
+    curl[curl, scripts, agent hooks] -->|POST /nudge on 127.0.0.1| L[LoopbackListener]
+    files[JSON file in the drop folder] --> W[DropFolderWatcher]
+    menu[Menu bar: Try ...] --> S
+    L --> H[NudgeHTTPHandler<br/>host, origin and token checks] --> S[NudgeService]
+    W --> D[DropFolderScanner] --> S
+    S -->|validate| V[NudgeValidator]
+    S -->|quiet hours or snooze?| Q[QuietSchedule]
+    S -->|show| O[OverlayController<br/>floating panel + SwiftUI dog]
+```
+
+Every trigger goes through `NudgeService`, so plugins can slot in later as one more source.
+
+## Build and run on your Mac
+
+You need Xcode or the Xcode command line tools with Swift 6 (`xcode-select --install`).
+
+```sh
+git clone git@github.com:stand-sure-org/nudgehound.git
+cd nudgehound
+swift test
+swift run NudgeHound
+```
+
+A paw print appears in the menu bar. Open it and pick **Try: Eat** to see the dog.
+
+To get a double-clickable app instead, run `scripts/make-app.sh` and open `build/NudgeHound.app`.
+It is ad-hoc signed only, so it will run on your Mac but not on anyone else's until it is signed with a
+Developer ID certificate and notarized.
+
+## Send a nudge
+
+On first run NudgeHound writes `~/Library/Application Support/NudgeHound/config.json` (mode 600) with a random
+token, port 47823 and quiet hours of 22:00 to 07:00. **Copy curl example** in the menu puts a ready command on
+your clipboard. Or use the helper script:
+
+```sh
+scripts/nudge.sh eat "Lunch? It's 2pm."
+scripts/nudge.sh break
+scripts/nudge.sh suspicious "The deploy log has a new error" high
+scripts/nudge.sh attention "Claude Code needs you" high
+```
+
+The request body is JSON:
+
+| Field     | Required | Values                                         |
+|-----------|----------|------------------------------------------------|
+| `kind`    | yes      | `eat`, `break`, `suspicious`, `attention`      |
+| `message` | no       | up to 140 characters; each kind has a default  |
+| `urgency` | no       | `low` (6 s), `normal` (10 s, default), `high` (20 s) |
+
+Replies: `202 {"status":"shown"}`, `202 {"status":"quiet"}` during quiet hours or a snooze,
+`422 {"status":"rejected","problems":[...]}`, `401` without the token, `403` for a foreign `Host` or any
+`Origin` header. Only `high` urgency gets through quiet hours. Click the dog to send it away early.
+
+### Drop a file
+
+Write a JSON file with the same body into `~/Library/Application Support/NudgeHound/drop/`. NudgeHound checks
+the folder every second, then moves the file to `done/` or `rejected/`. Only names ending in `.json` are
+picked up, so write to `something.json.tmp` and rename it when it's complete.
+
+```sh
+printf '{"kind":"break"}' > /tmp/stretch.json.tmp
+mv /tmp/stretch.json.tmp ~/Library/Application\ Support/NudgeHound/drop/stretch.json
+```
+
+### Claude Code hook
+
+Add this to `~/.claude/settings.json` so the dog comes when a Claude Code session is waiting on you:
+
+```json
+{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "/path/to/nudgehound/scripts/nudge.sh attention 'Claude Code needs you' high" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Settings
+
+Edit `config.json` and restart NudgeHound.
+
+```json
+{
+  "port" : 47823,
+  "quietHours" : { "end" : "07:00", "start" : "22:00" },
+  "token" : "…",
+  "dropFolder" : "~/nudges"
+}
+```
+
+Remove `quietHours` to turn them off. `dropFolder` is optional. The overlay ignores Focus and Do Not Disturb,
+which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** menu item.
+
+## Security notes
+
+- The listener binds to 127.0.0.1 only, so nothing on your network can reach it.
+- Every nudge needs the bearer token from `config.json`, which only your user can read.
+- Requests with a `Host` other than `127.0.0.1:<port>` or `localhost:<port>`, or with any `Origin` header, are
+  refused. That stops web pages, including DNS rebinding tricks, from fetching the dog.
+- Bodies over 64 KB, chunked uploads and slow connections (5 s) are cut off.
+
+## What's left
+
+- Plugins: a folder of executables that print a JSON nudge, run by NudgeHound on a schedule or on events.
+  Each would call `NudgeService.submit` with its own source.
+- Better dog art and more poses (walk-off animation, sleeping for quiet hours).
+- Settings in the menu instead of editing `config.json`; launch at login.
+- Developer ID signing and notarization so the app can be shared.
+- Before open sourcing: decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).
+
+Code is under the [MIT license](LICENSE). NudgeHound™ and the dog are covered by [TRADEMARKS.md](TRADEMARKS.md).
+The menu and speech-bubble icons are Apple SF Symbols drawn by macOS at run time; none are bundled here.

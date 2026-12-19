@@ -1,0 +1,34 @@
+import SwiftUI
+
+struct DogFigure: View {
+    static let coat = Color(red: 0.80, green: 0.58, blue: 0.36)
+    static let patch = Color(red: 0.52, green: 0.34, blue: 0.19)
+
+    let pose: DogPose
+    let wagging: Bool
+
+    var body: some View {
+        ZStack {
+            self.tail.offset(x: -64, y: -10)
+            self.legs.offset(y: 40)
+            Capsule().fill(Self.coat).frame(width: 124, height: 62).offset(y: 12)
+            DogHead(pose: self.pose).offset(x: 54, y: -26)
+        }
+        .offset(y: self.pose.hops && self.wagging ? -6 : 0)
+    }
+
+    private var tail: some View {
+        Capsule()
+            .fill(Self.patch)
+            .frame(width: 12, height: 44)
+            .rotationEffect(.degrees(self.wagging ? 40 : -12), anchor: .bottom)
+    }
+
+    private var legs: some View {
+        HStack(spacing: 16) {
+            ForEach(0..<4, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 5).fill(Self.coat).frame(width: 14, height: 30)
+            }
+        }
+    }
+}
