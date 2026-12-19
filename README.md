@@ -1,4 +1,4 @@
-# NudgeHound
+# NudgeHound™
 
 A Mac menu-bar dog that walks onto your screen, over every app and every Space, to nudge you:
 eat something, take a break, look at something suspicious, or come back because something needs you.
@@ -128,4 +128,5 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
 - Developer ID signing and notarization so the app can be shared.
 - Before open sourcing: decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).
 
-Code is under the [MIT license](LICENSE). The name and the dog are covered by [TRADEMARKS.md](TRADEMARKS.md).
+Code is under the [MIT license](LICENSE). NudgeHound™ and the dog are covered by [TRADEMARKS.md](TRADEMARKS.md).
+The menu and speech-bubble icons are Apple SF Symbols drawn by macOS at run time; none are bundled here.
