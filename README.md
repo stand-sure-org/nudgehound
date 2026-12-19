@@ -66,6 +66,7 @@ The request body is JSON:
 | `urgency` | no       | `low` (6 s), `normal` (10 s, default), `high` (20 s), `critical` (until clicked) |
 | `source`  | no       | who is calling, up to 40 characters; shown as "from …" under the message |
 | `pose`    | no       | `card`, `gate` or `door`; anything else falls back to the kind's own pose |
+| `id`      | no       | your own name for this nudge, up to 64 characters, so you can recall it later |
 
 Unknown fields are ignored, so a client can send `source` or `pose` to an older NudgeHound without
 breaking. `critical` is new, though: an older NudgeHound rejects it with a 422.
@@ -85,6 +86,22 @@ in the menu.
 - **Critical:** the dog jumps about in its corner in bursts of three, like a dog when someone knocks at the
   door, and stays until you click it or pick **Dismiss dog**. Don't resend a critical nudge while it's still up: a
   repeat more than 60 seconds later joins the line and comes straight back after the click.
+
+### Recall a dog
+
+Send `{"recall":"<id>"}` the same way, by POST or as a drop file, once the thing a nudge was about is handled
+somewhere else. Any waiting nudge with that `id` is dropped, and the dog leaves if it is the one on screen. The
+reply is `202 {"status":"recalled"}` whether or not a matching dog was found, and recall works during quiet
+hours. That makes `critical` safe for things that can be answered elsewhere, such as an approval.
+
+```sh
+drop=~/Library/Application\ Support/NudgeHound/drop
+printf '{"kind":"attention","urgency":"critical","pose":"door","id":"req-7f3"}' > /tmp/approval.json.tmp
+mv /tmp/approval.json.tmp "$drop/approval.json"
+# later, once the approval is answered elsewhere:
+printf '{"recall":"req-7f3"}' > /tmp/recall.json.tmp
+mv /tmp/recall.json.tmp "$drop/recall.json"
+```
 
 | Pose   | Looks like                       | Meant for                              |
 |--------|----------------------------------|----------------------------------------|
@@ -151,7 +168,6 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
   Each would call `NudgeService.submit` with its own source.
 - Better dog art and more poses (walk-off animation, sleeping for quiet hours, chasing a squirrel once
   something calls for it).
-- Recalling a dog by id once the thing it was about is handled elsewhere.
 - Settings in the menu instead of editing `config.json`; launch at login.
 - Developer ID signing and notarization so the app can be shared.
 - Before open sourcing: decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).

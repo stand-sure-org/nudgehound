@@ -7,6 +7,8 @@ public enum NudgeProblem: Equatable, Sendable, CustomStringConvertible {
     case emptyMessage
     case messageTooLong(Int)
     case sourceTooLong(Int)
+    case idTooLong(Int)
+    case emptyRecall
     case malformedJSON
 
     public var description: String {
@@ -17,7 +19,9 @@ public enum NudgeProblem: Equatable, Sendable, CustomStringConvertible {
         case .emptyMessage: "message must not be blank"
         case let .messageTooLong(count): "message has \(count) characters; the limit is \(NudgeValidator.maxMessageLength)"
         case let .sourceTooLong(count): "source has \(count) characters; the limit is \(NudgeValidator.maxCallerLength)"
-        case .malformedJSON: "body must be a JSON object with kind, and optionally message, urgency, source and pose"
+        case let .idTooLong(count): "id has \(count) characters; the limit is \(NudgeValidator.maxIdLength)"
+        case .emptyRecall: "recall must name the id of a nudge"
+        case .malformedJSON: "body must be a JSON object with kind (and optionally message, urgency, source, pose, id) or with recall"
         }
     }
 

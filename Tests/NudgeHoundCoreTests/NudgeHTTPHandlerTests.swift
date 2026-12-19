@@ -87,4 +87,12 @@ final class NudgeHTTPHandlerTests: XCTestCase {
         XCTAssertEqual(response.body, ResponseBody(status: "duplicate").encoded())
         XCTAssertEqual(self.sink.presented.count, 1)
     }
+
+    func testRecallAnswersRecalled() {
+        let response = self.handler().handle(TestRequests.nudge(#"{"recall":"req-7f3"}"#))
+
+        XCTAssertEqual(response.status, 202)
+        XCTAssertEqual(response.body, ResponseBody(status: "recalled").encoded())
+        XCTAssertEqual(self.sink.recalled, ["req-7f3"])
+    }
 }

@@ -38,4 +38,15 @@ final class NudgeQueueTests: XCTestCase {
         XCTAssertEqual(queue.count, 2)
         XCTAssertEqual([queue.pop(), queue.pop()].map { $0?.message }, ["high", "old low"])
     }
+
+    func testRemovingAnIdDropsOnlyMatchingNudges() {
+        var queue = NudgeQueue(capacity: 3)
+        queue.push(Nudge(kind: .attention, message: "a", urgency: .high, source: .http, id: "req-1"))
+        queue.push(Nudge(kind: .attention, message: "b", urgency: .high, source: .http, id: "req-2"))
+        queue.push(Nudge(kind: .attention, message: "c", urgency: .high, source: .http))
+
+        queue.remove(id: "req-1")
+
+        XCTAssertEqual([queue.pop(), queue.pop(), queue.pop()].map { $0?.message }, ["b", "c", nil])
+    }
 }

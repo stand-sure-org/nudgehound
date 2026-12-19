@@ -68,4 +68,14 @@ final class DropFolderScannerTests: XCTestCase {
         XCTAssertEqual(self.sink.presented.count, 1)
         XCTAssertTrue(FileManager.default.fileExists(atPath: folder.done.appendingPathComponent("two.json").path))
     }
+
+    func testRecallDropIsMovedToDone() throws {
+        let folder = try self.folder()
+        try self.drop(#"{"recall":"req-7f3"}"#, named: "recall.json", in: folder)
+
+        _ = DropFolderScanner(folder: folder, service: TestServices.make(sink: self.sink)).scan()
+
+        XCTAssertEqual(self.sink.recalled, ["req-7f3"])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.done.appendingPathComponent("recall.json").path))
+    }
 }

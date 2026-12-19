@@ -6,12 +6,24 @@ public struct NudgeRequest: Decodable, Equatable, Sendable {
     public let urgency: String?
     public let source: String?
     public let pose: String?
+    public let id: String?
+    public let recall: String?
 
-    public init(kind: String?, message: String? = nil, urgency: String? = nil, source: String? = nil, pose: String? = nil) {
+    public init(
+        kind: String?,
+        message: String? = nil,
+        urgency: String? = nil,
+        source: String? = nil,
+        pose: String? = nil,
+        id: String? = nil,
+        recall: String? = nil
+    ) {
         self.kind = kind
         self.message = message
         self.urgency = urgency
         self.source = source
         self.pose = pose
+        self.id = id
+        self.recall = recall
     }
 }

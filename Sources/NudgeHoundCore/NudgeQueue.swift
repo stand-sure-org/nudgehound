@@ -21,6 +21,10 @@ public struct NudgeQueue: Sendable {
         }
     }
 
+    public mutating func remove(id: String) {
+        self.waiting.removeAll { $0.id == id }
+    }
+
     public mutating func pop() -> Nudge? {
         self.waiting.isEmpty ? nil : self.waiting.removeFirst()
     }

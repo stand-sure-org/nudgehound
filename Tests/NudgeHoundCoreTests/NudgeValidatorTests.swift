@@ -88,6 +88,17 @@ final class NudgeValidatorTests: XCTestCase {
         XCTAssertNil(self.validator.validate(NudgeRequest(kind: "eat", pose: " "), source: .http).nudge?.pose)
     }
 
+    func testIdIsTrimmedAndKept() {
+        XCTAssertEqual(self.validator.validate(NudgeRequest(kind: "eat", id: " req-7f3 "), source: .http).nudge?.id, "req-7f3")
+        XCTAssertNil(self.validator.validate(NudgeRequest(kind: "eat", id: "  "), source: .http).nudge?.id)
+    }
+
+    func testLongIdIsRejected() {
+        let id = String(repeating: "i", count: NudgeValidator.maxIdLength + 1)
+
+        XCTAssertEqual(self.problems(NudgeRequest(kind: "eat", id: id)), [.idTooLong(65)])
+    }
+
     private func problems(_ request: NudgeRequest) -> [NudgeProblem] {
         guard case let .failure(rejection) = self.validator.validate(request, source: .http) else {
             return []
