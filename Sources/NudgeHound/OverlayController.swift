@@ -4,29 +4,34 @@ import SwiftUI
 
 @MainActor
 final class OverlayController {
-    private var waiting: [Nudge] = []
+    private var waiting = NudgeQueue()
     private var panel: NSPanel?
     private var generation = 0
 
     func present(_ nudge: Nudge) {
-        self.waiting.append(nudge)
+        self.waiting.push(nudge)
         if self.panel == nil {
             self.showNext()
         }
     }
 
+    func dismissCurrent() {
+        self.dismiss(self.generation)
+    }
+
     private func showNext() {
-        guard !self.waiting.isEmpty else {
+        guard let nudge = self.waiting.pop() else {
             return
         }
-        let nudge = self.waiting.removeFirst()
         self.generation += 1
         let shown = self.generation
         let panel = OverlayPanel.make(frame: OverlayPlacement.frame())
         panel.contentView = NSHostingView(rootView: DogView(nudge: nudge) { [weak self] in self?.dismiss(shown) })
         panel.orderFrontRegardless()
         self.panel = panel
-        self.scheduleDismiss(shown, after: nudge.urgency.displaySeconds)
+        if let seconds = nudge.urgency.displaySeconds {
+            self.scheduleDismiss(shown, after: seconds)
+        }
     }
 
     private func scheduleDismiss(_ shown: Int, after seconds: Double) {

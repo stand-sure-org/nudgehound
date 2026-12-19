@@ -11,6 +11,9 @@ struct DogFigure: View {
         ZStack {
             self.tail.offset(x: -64, y: -10)
             self.legs.offset(y: 40)
+            if self.pose.prop == .hackles {
+                Hackles(bristling: self.wagging).offset(x: -6, y: -22)
+            }
             Capsule().fill(Self.coat).frame(width: 124, height: 62).offset(y: 12)
             DogHead(pose: self.pose).offset(x: 54, y: -26)
         }
@@ -26,9 +29,16 @@ struct DogFigure: View {
 
     private var legs: some View {
         HStack(spacing: 16) {
-            ForEach(0..<4, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 5).fill(Self.coat).frame(width: 14, height: 30)
+            ForEach(0..<4, id: \.self) { index in
+                self.leg(raised: index == 3 && self.pose.prop == .raisedPaw)
             }
         }
+    }
+
+    private func leg(raised: Bool) -> some View {
+        RoundedRectangle(cornerRadius: 5)
+            .fill(Self.coat)
+            .frame(width: 14, height: 30)
+            .rotationEffect(.degrees(raised ? (self.wagging ? -70 : -35) : 0), anchor: .top)
     }
 }

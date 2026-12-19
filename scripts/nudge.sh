@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Sends a nudge to a running NudgeHound.
-# Usage: nudge.sh <eat|break|suspicious|attention> [message] [low|normal|high]
+# Usage: nudge.sh <eat|break|suspicious|attention> [message] [low|normal|high|critical] [card|gate|door]
 set -euo pipefail
 
-kind="${1:?usage: nudge.sh <eat|break|suspicious|attention> [message] [low|normal|high]}"
+kind="${1:?usage: nudge.sh <eat|break|suspicious|attention> [message] [low|normal|high|critical] [card|gate|door]}"
 message="${2:-}"
 urgency="${3:-normal}"
+pose="${4:-}"
 config="${NUDGEHOUND_CONFIG:-${HOME}/Library/Application Support/NudgeHound/config.json}"
 
 token="$(plutil -extract token raw -o - "${config}")"
@@ -20,6 +21,9 @@ json_escape() {
 body="{\"kind\":\"$(json_escape "${kind}")\",\"urgency\":\"$(json_escape "${urgency}")\""
 if [[ -n "${message}" ]]; then
   body="${body},\"message\":\"$(json_escape "${message}")\""
+fi
+if [[ -n "${pose}" ]]; then
+  body="${body},\"pose\":\"$(json_escape "${pose}")\""
 fi
 body="${body}}"
 

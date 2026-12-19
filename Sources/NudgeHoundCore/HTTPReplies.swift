@@ -25,6 +25,8 @@ enum HTTPReplies {
             HTTPResponse.json(202, "Accepted", ResponseBody(status: "shown"))
         case .quiet:
             HTTPResponse.json(202, "Accepted", ResponseBody(status: "quiet"))
+        case .duplicate:
+            HTTPResponse.json(202, "Accepted", ResponseBody(status: "duplicate"))
         case let .rejected(problems):
             self.rejected(problems)
         }

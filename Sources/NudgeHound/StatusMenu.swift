@@ -15,6 +15,11 @@ enum StatusMenu {
         for kind in NudgeKind.allCases {
             menu.addItem(self.item("Try: \(kind.menuTitle)") { runtime.tryNudge(kind) })
         }
+        for pose in NudgePose.allCases {
+            menu.addItem(self.item("Try pose: \(pose.menuTitle)") { runtime.tryPose(pose) })
+        }
+        menu.addItem(self.item("Try: Knock (stays until clicked)") { runtime.tryKnock() })
+        menu.addItem(self.item("Dismiss dog") { runtime.dismissDog() })
         menu.addItem(.separator())
         menu.addItem(self.item("Snooze for an hour") { runtime.snoozeForAnHour() })
         menu.addItem(self.item("Resume nudges") { runtime.resume() })

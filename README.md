@@ -35,7 +35,8 @@ swift test
 swift run NudgeHound
 ```
 
-A paw print appears in the menu bar. Open it and pick **Try: Eat** to see the dog.
+A paw print appears in the menu bar. Open it and pick **Try: Eat** to see the dog. The menu also tries each
+pose and the knock.
 
 To get a double-clickable app instead, run `scripts/make-app.sh` and open `build/NudgeHound.app`.
 It is ad-hoc signed only, so it will run on your Mac but not on anyone else's until it is signed with a
@@ -52,6 +53,8 @@ scripts/nudge.sh eat "Lunch? It's 2pm."
 scripts/nudge.sh break
 scripts/nudge.sh suspicious "The deploy log has a new error" high
 scripts/nudge.sh attention "Claude Code needs you" high
+scripts/nudge.sh attention "Card 42 needs your decision" high card
+scripts/nudge.sh attention "The breaker is open" critical gate
 ```
 
 The request body is JSON:
@@ -60,11 +63,34 @@ The request body is JSON:
 |-----------|----------|------------------------------------------------|
 | `kind`    | yes      | `eat`, `break`, `suspicious`, `attention`      |
 | `message` | no       | up to 140 characters; each kind has a default  |
-| `urgency` | no       | `low` (6 s), `normal` (10 s, default), `high` (20 s) |
+| `urgency` | no       | `low` (6 s), `normal` (10 s, default), `high` (20 s), `critical` (until clicked) |
+| `source`  | no       | who is calling, up to 40 characters; shown as "from …" under the message |
+| `pose`    | no       | `card`, `gate` or `door`; anything else falls back to the kind's own pose |
+
+Unknown fields are ignored, so a client can send `source` or `pose` to an older NudgeHound without
+breaking. `critical` is new, though: an older NudgeHound rejects it with a 422.
 
 Replies: `202 {"status":"shown"}`, `202 {"status":"quiet"}` during quiet hours or a snooze,
-`422 {"status":"rejected","problems":[...]}`, `401` without the token, `403` for a foreign `Host` or any
-`Origin` header. Only `high` urgency gets through quiet hours. Click the dog to send it away early.
+`202 {"status":"duplicate"}` for a repeat, `422 {"status":"rejected","problems":[...]}`, `401` without the token,
+`403` for a foreign `Host` or any `Origin` header. Click the dog to send it away early, or pick **Dismiss dog**
+in the menu.
+
+- **Quiet hours:** `high` and `critical` get through. Anything else is dropped, not saved for later.
+- **Repeats:** the same kind, message and urgency within 60 seconds of one that was shown answers
+  `duplicate` and the dog doesn't come again. `source` and `pose` don't count, so several callers sending the
+  same text bring one dog. Menu tries are never repeats.
+- **Waiting line:** nudges wait their turn, most urgent first. At most 8 wait; past that the least urgent,
+  newest one is dropped. So `shown` means "accepted into the line": while a critical dog waits for a click, a
+  low nudge answered `shown` may never appear, and a resend inside 60 seconds still answers `duplicate`.
+- **Critical:** the dog jumps about in its corner in bursts of three, like a dog when someone knocks at the
+  door, and stays until you click it or pick **Dismiss dog**. Don't resend a critical nudge while it's still up: a
+  repeat more than 60 seconds later joins the line and comes straight back after the click.
+
+| Pose   | Looks like                       | Meant for                              |
+|--------|----------------------------------|----------------------------------------|
+| `card` | sitting with a card in its mouth | a request is waiting on your decision |
+| `gate` | guarding, hackles up             | something tripped and is holding       |
+| `door` | pawing at a closed door          | an approval is pending                 |
 
 ### Drop a file
 
@@ -123,7 +149,9 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
 
 - Plugins: a folder of executables that print a JSON nudge, run by NudgeHound on a schedule or on events.
   Each would call `NudgeService.submit` with its own source.
-- Better dog art and more poses (walk-off animation, sleeping for quiet hours).
+- Better dog art and more poses (walk-off animation, sleeping for quiet hours, chasing a squirrel once
+  something calls for it).
+- Recalling a dog by id once the thing it was about is handled elsewhere.
 - Settings in the menu instead of editing `config.json`; launch at login.
 - Developer ID signing and notarization so the app can be shared.
 - Before open sourcing: decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).

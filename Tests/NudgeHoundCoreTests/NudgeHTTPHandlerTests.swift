@@ -5,9 +5,11 @@ import XCTest
 final class NudgeHTTPHandlerTests: XCTestCase {
     private let sink = RecordingSink()
 
+    private let repeats = RecentNudges(window: 60)
+
     private func handler(quiet: Bool = false) -> NudgeHTTPHandler {
         NudgeHTTPHandler(
-            service: TestServices.make(sink: self.sink, quiet: quiet),
+            service: TestServices.make(sink: self.sink, quiet: quiet, repeats: self.repeats),
             gate: TokenGate(token: TestRequests.token),
             port: TestRequests.port
         )
@@ -64,5 +66,25 @@ final class NudgeHTTPHandlerTests: XCTestCase {
     func testWrongMethodAndPath() {
         XCTAssertEqual(self.handler().handle(TestRequests.get("/nudge")), HTTPReplies.methodNotAllowed)
         XCTAssertEqual(self.handler().handle(TestRequests.get("/treats")), HTTPReplies.notFound)
+    }
+
+    func testSourceAndPoseTravelWithTheNudge() {
+        let body = #"{"kind":"attention","source":"cygnus","pose":"card","mood":"ignored"}"#
+
+        let response = self.handler().handle(TestRequests.nudge(body))
+
+        XCTAssertEqual(response.status, 202)
+        XCTAssertEqual(self.sink.presented.map(\.caller), ["cygnus"])
+        XCTAssertEqual(self.sink.presented.map(\.pose), [.card])
+    }
+
+    func testRepeatAnswersDuplicate() {
+        _ = self.handler().handle(TestRequests.nudge(#"{"kind":"attention"}"#))
+
+        let response = self.handler().handle(TestRequests.nudge(#"{"kind":"attention"}"#))
+
+        XCTAssertEqual(response.status, 202)
+        XCTAssertEqual(response.body, ResponseBody(status: "duplicate").encoded())
+        XCTAssertEqual(self.sink.presented.count, 1)
     }
 }
