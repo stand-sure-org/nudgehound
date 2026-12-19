@@ -4,3 +4,4 @@ build/
 Package.resolved
 *.received.txt
 .DS_Store
+.serena/
