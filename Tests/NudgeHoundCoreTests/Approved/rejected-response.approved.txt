@@ -1,0 +1,6 @@
+HTTP/1.1 422 Unprocessable Content\r\n
+Content-Type: application/json\r\n
+Content-Length: 101\r\n
+Connection: close\r\n
+\r\n
+{"problems":["unknown kind 'cat': use one of eat, break, suspicious, attention"],"status":"rejected"}
