@@ -80,9 +80,11 @@ in the menu.
   `duplicate` and the dog doesn't come again. `source` and `pose` don't count, so several callers sending the
   same text bring one dog. Menu tries are never repeats.
 - **Waiting line:** nudges wait their turn, most urgent first. At most 8 wait; past that the least urgent,
-  newest one is dropped.
+  newest one is dropped. So `shown` means "accepted into the line": while a critical dog waits for a click, a
+  low nudge answered `shown` may never appear, and a resend inside 60 seconds still answers `duplicate`.
 - **Critical:** the dog jumps about along the bottom of the screen, like a dog when someone knocks at the door,
-  and stays until you click it or pick **Dismiss dog**.
+  and stays until you click it or pick **Dismiss dog**. Don't resend a critical nudge while it's still up: a
+  repeat more than 60 seconds later joins the line and comes straight back after the click.
 
 | Pose   | Looks like                       | Meant for                              |
 |--------|----------------------------------|----------------------------------------|
