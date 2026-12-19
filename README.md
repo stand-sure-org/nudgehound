@@ -82,8 +82,8 @@ in the menu.
 - **Waiting line:** nudges wait their turn, most urgent first. At most 8 wait; past that the least urgent,
   newest one is dropped. So `shown` means "accepted into the line": while a critical dog waits for a click, a
   low nudge answered `shown` may never appear, and a resend inside 60 seconds still answers `duplicate`.
-- **Critical:** the dog jumps about along the bottom of the screen, like a dog when someone knocks at the door,
-  and stays until you click it or pick **Dismiss dog**. Don't resend a critical nudge while it's still up: a
+- **Critical:** the dog jumps about in its corner in bursts of three, like a dog when someone knocks at the
+  door, and stays until you click it or pick **Dismiss dog**. Don't resend a critical nudge while it's still up: a
   repeat more than 60 seconds later joins the line and comes straight back after the click.
 
 | Pose   | Looks like                       | Meant for                              |
@@ -150,7 +150,7 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
 - Plugins: a folder of executables that print a JSON nudge, run by NudgeHound on a schedule or on events.
   Each would call `NudgeService.submit` with its own source.
 - Better dog art and more poses (walk-off animation, sleeping for quiet hours, chasing a squirrel once
-  something calls for it). The dog doesn't turn to face the way it's hopping yet.
+  something calls for it).
 - Recalling a dog by id once the thing it was about is handled elsewhere.
 - Settings in the menu instead of editing `config.json`; launch at login.
 - Developer ID signing and notarization so the app can be shared.

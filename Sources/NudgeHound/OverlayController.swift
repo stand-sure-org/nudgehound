@@ -7,7 +7,6 @@ final class OverlayController {
     private var waiting = NudgeQueue()
     private var panel: NSPanel?
     private var generation = 0
-    private let hopper = KnockHopper()
 
     func present(_ nudge: Nudge) {
         self.waiting.push(nudge)
@@ -30,13 +29,6 @@ final class OverlayController {
         panel.contentView = NSHostingView(rootView: DogView(nudge: nudge) { [weak self] in self?.dismiss(shown) })
         panel.orderFrontRegardless()
         self.panel = panel
-        self.startTiming(nudge, shown: shown, on: panel)
-    }
-
-    private func startTiming(_ nudge: Nudge, shown: Int, on panel: NSPanel) {
-        if nudge.urgency.knocks {
-            self.hopper.start(moving: panel)
-        }
         if let seconds = nudge.urgency.displaySeconds {
             self.scheduleDismiss(shown, after: seconds)
         }
@@ -53,7 +45,6 @@ final class OverlayController {
         guard shown == self.generation, let panel = self.panel else {
             return
         }
-        self.hopper.stop()
         panel.orderOut(nil)
         self.panel = nil
         self.showNext()
