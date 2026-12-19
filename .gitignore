@@ -1,0 +1,6 @@
+.build/
+build/
+.swiftpm/
+Package.resolved
+*.received.txt
+.DS_Store
