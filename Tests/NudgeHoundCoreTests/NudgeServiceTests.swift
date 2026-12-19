@@ -82,4 +82,31 @@ final class NudgeServiceTests: XCTestCase {
 
         XCTAssertEqual(sink.presented.count, 2)
     }
+
+    func testRecallReachesTheSinkAndAnswersRecalled() {
+        let sink = RecordingSink()
+
+        let outcome = TestServices.make(sink: sink).submit(NudgeRequest(kind: nil, recall: " req-7f3 "), source: .http)
+
+        XCTAssertEqual(outcome, .recalled("req-7f3"))
+        XCTAssertEqual(sink.recalled, ["req-7f3"])
+    }
+
+    func testRecallGoesThroughQuietHours() {
+        let sink = RecordingSink()
+
+        _ = TestServices.make(sink: sink, quiet: true).submit(NudgeRequest(kind: nil, recall: "req-7f3"), source: .http)
+
+        XCTAssertEqual(sink.recalled, ["req-7f3"])
+    }
+
+    func testBlankOrLongRecallIsRejected() {
+        let sink = RecordingSink()
+        let service = TestServices.make(sink: sink)
+        let long = String(repeating: "i", count: NudgeValidator.maxIdLength + 1)
+
+        XCTAssertEqual(service.submit(NudgeRequest(kind: nil, recall: "  "), source: .http), .rejected([.emptyRecall]))
+        XCTAssertEqual(service.submit(NudgeRequest(kind: nil, recall: long), source: .http), .rejected([.idTooLong(65)]))
+        XCTAssertTrue(sink.recalled.isEmpty)
+    }
 }

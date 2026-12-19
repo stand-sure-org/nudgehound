@@ -6,6 +6,7 @@ import SwiftUI
 final class OverlayController {
     private var waiting = NudgeQueue()
     private var panel: NSPanel?
+    private var showing: Nudge?
     private var generation = 0
 
     func present(_ nudge: Nudge) {
@@ -19,6 +20,13 @@ final class OverlayController {
         self.dismiss(self.generation)
     }
 
+    func recall(id: String) {
+        self.waiting.remove(id: id)
+        if self.showing?.id == id {
+            self.dismissCurrent()
+        }
+    }
+
     private func showNext() {
         guard let nudge = self.waiting.pop() else {
             return
@@ -29,6 +37,7 @@ final class OverlayController {
         panel.contentView = NSHostingView(rootView: DogView(nudge: nudge) { [weak self] in self?.dismiss(shown) })
         panel.orderFrontRegardless()
         self.panel = panel
+        self.showing = nudge
         if let seconds = nudge.urgency.displaySeconds {
             self.scheduleDismiss(shown, after: seconds)
         }
@@ -47,6 +56,7 @@ final class OverlayController {
         }
         panel.orderOut(nil)
         self.panel = nil
+        self.showing = nil
         self.showNext()
     }
 }

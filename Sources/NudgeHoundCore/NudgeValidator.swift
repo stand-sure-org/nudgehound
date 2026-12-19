@@ -3,6 +3,7 @@ import Foundation
 public struct NudgeValidator: NudgeValidating {
     public static let maxMessageLength = 140
     public static let maxCallerLength = 40
+    public static let maxIdLength = 64
 
     public init() {}
 
@@ -12,13 +13,21 @@ public struct NudgeValidator: NudgeValidating {
         let urgency = self.parseUrgency(request.urgency, into: &problems)
         let message = self.parseMessage(request.message, into: &problems)
         let caller = self.parseCaller(request.source, into: &problems)
+        let id = self.parseId(request.id, into: &problems)
         guard let kind, let urgency, problems.isEmpty else {
             return .failure(NudgeRejection(problems: problems))
         }
         let pose = self.parsePose(request.pose)
-        return .success(
-            Nudge(kind: kind, message: message ?? kind.defaultMessage, urgency: urgency, source: source, caller: caller, pose: pose)
+        let nudge = Nudge(
+            kind: kind,
+            message: message ?? kind.defaultMessage,
+            urgency: urgency,
+            source: source,
+            caller: caller,
+            pose: pose,
+            id: id
         )
+        return .success(nudge)
     }
 
     private func parseKind(_ raw: String?, into problems: inout [NudgeProblem]) -> NudgeKind? {
@@ -57,6 +66,26 @@ public struct NudgeValidator: NudgeValidating {
         }
         if trimmed.count > Self.maxMessageLength {
             problems.append(.messageTooLong(trimmed.count))
+            return nil
+        }
+        return trimmed
+    }
+
+    public func validateRecall(_ raw: String) -> Result<String, NudgeRejection> {
+        var problems: [NudgeProblem] = []
+        guard let id = self.parseId(raw, into: &problems) else {
+            return .failure(NudgeRejection(problems: problems.isEmpty ? [.emptyRecall] : problems))
+        }
+        return .success(id)
+    }
+
+    private func parseId(_ raw: String?, into problems: inout [NudgeProblem]) -> String? {
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else {
+            return nil
+        }
+        guard trimmed.count <= Self.maxIdLength else {
+            problems.append(.idTooLong(trimmed.count))
             return nil
         }
         return trimmed

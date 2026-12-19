@@ -22,11 +22,24 @@ public struct NudgeService: Sendable {
     }
 
     public func submit(_ request: NudgeRequest, source: NudgeSource) -> NudgeOutcome {
+        if let recall = request.recall {
+            return self.recall(recall)
+        }
         switch self.validator.validate(request, source: source) {
         case let .failure(rejection):
             return .rejected(rejection.problems)
         case let .success(nudge):
             return self.deliver(nudge)
+        }
+    }
+
+    private func recall(_ raw: String) -> NudgeOutcome {
+        switch self.validator.validateRecall(raw) {
+        case let .failure(rejection):
+            return .rejected(rejection.problems)
+        case let .success(id):
+            self.sink.recall(id: id)
+            return .recalled(id)
         }
     }
 
