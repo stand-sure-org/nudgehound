@@ -14,7 +14,7 @@ struct DogView: View {
             SpeechBubble(text: self.nudge.message, symbol: self.pose.symbol, caller: self.nudge.caller)
             DogFigure(pose: self.pose, wagging: self.wagging)
                 .frame(width: 180, height: 130)
-                .offset(y: self.bouncing ? -34 : 0)
+                .offset(y: self.bouncing ? -22 : 0)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -22,6 +22,7 @@ struct DogView: View {
         .contentShape(Rectangle())
         .onTapGesture { self.onDismiss() }
         .onAppear { self.arrive() }
+        .task { await self.knockWhileShown() }
     }
 
     private var pose: DogPose {
@@ -35,10 +36,24 @@ struct DogView: View {
         withAnimation(.easeInOut(duration: 0.18).repeatForever(autoreverses: true)) {
             self.wagging = true
         }
-        if self.nudge.urgency.knocks {
-            withAnimation(.easeOut(duration: 0.28).repeatForever(autoreverses: true)) {
-                self.bouncing = true
-            }
+    }
+
+    private func knockWhileShown() async {
+        guard self.nudge.urgency.knocks else {
+            return
+        }
+        while !Task.isCancelled {
+            await self.knockThreeTimes()
+            try? await Task.sleep(for: .seconds(2.4))
+        }
+    }
+
+    private func knockThreeTimes() async {
+        for _ in 0..<3 {
+            withAnimation(.easeOut(duration: 0.14)) { self.bouncing = true }
+            try? await Task.sleep(for: .milliseconds(140))
+            withAnimation(.easeIn(duration: 0.14)) { self.bouncing = false }
+            try? await Task.sleep(for: .milliseconds(160))
         }
     }
 }

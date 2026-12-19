@@ -4,7 +4,7 @@ import NudgeHoundCore
 @MainActor
 final class KnockHopper {
     private static let spots = 5
-    private static let pause: Duration = .milliseconds(1100)
+    private static let rest: Duration = .seconds(3)
     private var task: Task<Void, Never>?
 
     func start(moving panel: NSPanel) {
@@ -13,7 +13,7 @@ final class KnockHopper {
         self.task = Task { [weak panel] in
             var step = 0
             while !Task.isCancelled, let panel {
-                try? await Task.sleep(for: Self.pause)
+                try? await Task.sleep(for: Self.rest)
                 step = (step + 1) % route.count
                 Self.hop(panel, to: CGFloat(route[step]))
             }
@@ -35,7 +35,7 @@ final class KnockHopper {
 
     private static func hop(_ panel: NSPanel, to offset: CGFloat) {
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.45
+            context.duration = 0.6
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             panel.animator().setFrame(OverlayPlacement.frame(leftBy: offset), display: true)
         }
