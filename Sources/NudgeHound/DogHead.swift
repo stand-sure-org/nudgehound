@@ -12,6 +12,9 @@ struct DogHead: View {
             Circle().fill(Color.black).frame(width: 12, height: 11).offset(x: 8, y: 7)
             self.eye.offset(x: -10, y: -9)
             self.eye.offset(x: 16, y: -9)
+            if self.pose.prop == .cardInMouth {
+                CardInMouth().offset(x: 24, y: 26)
+            }
         }
         .rotationEffect(.degrees(self.pose.headTilt))
     }

@@ -38,4 +38,48 @@ final class NudgeServiceTests: XCTestCase {
         XCTAssertEqual(outcome, .rejected([.unknownKind("cat")]))
         XCTAssertTrue(sink.presented.isEmpty)
     }
+
+    func testCriticalBreaksQuietHours() {
+        let sink = RecordingSink()
+        let service = TestServices.make(sink: sink, quiet: true)
+
+        _ = service.submit(NudgeRequest(kind: "attention", urgency: "critical"), source: .http)
+
+        XCTAssertEqual(sink.presented.map(\.urgency), [.critical])
+    }
+
+    func testRepeatInsideTheWindowIsADuplicate() {
+        let sink = RecordingSink()
+        let service = TestServices.make(sink: sink)
+
+        _ = service.submit(NudgeRequest(kind: "attention"), source: .http)
+        let outcome = service.submit(NudgeRequest(kind: "attention"), source: .dropFile("again.json"))
+
+        guard case .duplicate = outcome else {
+            return XCTFail("expected duplicate, got \(outcome)")
+        }
+        XCTAssertEqual(sink.presented.count, 1)
+    }
+
+    func testQuietNudgeDoesNotCountAsSeen() {
+        let sink = RecordingSink()
+        let repeats = RecentNudges(window: 60)
+
+        _ = TestServices.make(sink: sink, quiet: true, repeats: repeats).submit(NudgeRequest(kind: "eat"), source: .http)
+        let outcome = TestServices.make(sink: sink, repeats: repeats).submit(NudgeRequest(kind: "eat"), source: .http)
+
+        guard case .shown = outcome else {
+            return XCTFail("expected shown, got \(outcome)")
+        }
+    }
+
+    func testMenuTriesAreNeverDuplicates() {
+        let sink = RecordingSink()
+        let service = TestServices.make(sink: sink)
+
+        _ = service.submit(NudgeRequest(kind: "eat"), source: .menu)
+        _ = service.submit(NudgeRequest(kind: "eat"), source: .menu)
+
+        XCTAssertEqual(sink.presented.count, 2)
+    }
 }

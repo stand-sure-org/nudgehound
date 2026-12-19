@@ -2,6 +2,7 @@ import Foundation
 
 public struct NudgeValidator: NudgeValidating {
     public static let maxMessageLength = 140
+    public static let maxCallerLength = 40
 
     public init() {}
 
@@ -10,10 +11,14 @@ public struct NudgeValidator: NudgeValidating {
         let kind = self.parseKind(request.kind, into: &problems)
         let urgency = self.parseUrgency(request.urgency, into: &problems)
         let message = self.parseMessage(request.message, into: &problems)
+        let caller = self.parseCaller(request.source, into: &problems)
         guard let kind, let urgency, problems.isEmpty else {
             return .failure(NudgeRejection(problems: problems))
         }
-        return .success(Nudge(kind: kind, message: message ?? kind.defaultMessage, urgency: urgency, source: source))
+        let pose = self.parsePose(request.pose)
+        return .success(
+            Nudge(kind: kind, message: message ?? kind.defaultMessage, urgency: urgency, source: source, caller: caller, pose: pose)
+        )
     }
 
     private func parseKind(_ raw: String?, into problems: inout [NudgeProblem]) -> NudgeKind? {
@@ -55,5 +60,22 @@ public struct NudgeValidator: NudgeValidating {
             return nil
         }
         return trimmed
+    }
+
+    private func parseCaller(_ raw: String?, into problems: inout [NudgeProblem]) -> String? {
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else {
+            return nil
+        }
+        guard trimmed.count <= Self.maxCallerLength else {
+            problems.append(.sourceTooLong(trimmed.count))
+            return nil
+        }
+        return trimmed
+    }
+
+    private func parsePose(_ raw: String?) -> NudgePose? {
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        return NudgePose(rawValue: trimmed)
     }
 }

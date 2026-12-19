@@ -46,10 +46,58 @@ final class NudgeValidatorTests: XCTestCase {
         )
     }
 
+    func testCriticalUrgencyIsAccepted() {
+        let result = self.validator.validate(NudgeRequest(kind: "attention", urgency: "Critical"), source: .http)
+
+        XCTAssertEqual(result.nudge?.urgency, .critical)
+    }
+
+    func testUnknownUrgencyNamesEveryLevel() {
+        XCTAssertEqual(
+            NudgeProblem.unknownUrgency("asap").description,
+            "unknown urgency 'asap': use one of low, normal, high, critical"
+        )
+    }
+
+    func testSourceIsTrimmedAndKeptAsCaller() {
+        let result = self.validator.validate(NudgeRequest(kind: "eat", source: "  cygnus  "), source: .http)
+
+        XCTAssertEqual(result.nudge?.caller, "cygnus")
+        XCTAssertEqual(result.nudge?.source, .http)
+    }
+
+    func testBlankOrMissingSourceMeansNoCaller() {
+        XCTAssertNil(self.validator.validate(NudgeRequest(kind: "eat", source: "   "), source: .http).nudge?.caller)
+        XCTAssertNil(self.validator.validate(NudgeRequest(kind: "eat"), source: .http).nudge?.caller)
+    }
+
+    func testLongSourceIsRejected() {
+        let source = String(repeating: "s", count: NudgeValidator.maxCallerLength + 1)
+
+        XCTAssertEqual(self.problems(NudgeRequest(kind: "eat", source: source)), [.sourceTooLong(41)])
+    }
+
+    func testKnownPoseIsUsedIgnoringCase() {
+        let result = self.validator.validate(NudgeRequest(kind: "attention", pose: " Card "), source: .http)
+
+        XCTAssertEqual(result.nudge?.pose, .card)
+    }
+
+    func testUnknownOrBlankPoseFallsBackQuietly() {
+        XCTAssertNil(self.validator.validate(NudgeRequest(kind: "eat", pose: "squirrel"), source: .http).nudge?.pose)
+        XCTAssertNil(self.validator.validate(NudgeRequest(kind: "eat", pose: " "), source: .http).nudge?.pose)
+    }
+
     private func problems(_ request: NudgeRequest) -> [NudgeProblem] {
         guard case let .failure(rejection) = self.validator.validate(request, source: .http) else {
             return []
         }
         return rejection.problems
+    }
+}
+
+private extension Result where Success == Nudge {
+    var nudge: Nudge? {
+        try? self.get()
     }
 }

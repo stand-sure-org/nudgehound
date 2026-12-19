@@ -7,22 +7,25 @@ struct DogView: View {
 
     @State private var arrived = false
     @State private var wagging = false
+    @State private var bouncing = false
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 6) {
-            SpeechBubble(text: self.nudge.message, symbol: self.pose.symbol)
+            SpeechBubble(text: self.nudge.message, symbol: self.pose.symbol, caller: self.nudge.caller)
             DogFigure(pose: self.pose, wagging: self.wagging)
                 .frame(width: 180, height: 130)
+                .offset(y: self.bouncing ? -34 : 0)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .offset(x: self.arrived ? 0 : 420)
+        .contentShape(Rectangle())
         .onTapGesture { self.onDismiss() }
         .onAppear { self.arrive() }
     }
 
     private var pose: DogPose {
-        DogPose(kind: self.nudge.kind)
+        DogPose(kind: self.nudge.kind, pose: self.nudge.pose)
     }
 
     private func arrive() {
@@ -31,6 +34,11 @@ struct DogView: View {
         }
         withAnimation(.easeInOut(duration: 0.18).repeatForever(autoreverses: true)) {
             self.wagging = true
+        }
+        if self.nudge.urgency.knocks {
+            withAnimation(.easeOut(duration: 0.28).repeatForever(autoreverses: true)) {
+                self.bouncing = true
+            }
         }
     }
 }

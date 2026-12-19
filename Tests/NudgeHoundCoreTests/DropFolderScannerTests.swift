@@ -57,4 +57,15 @@ final class DropFolderScannerTests: XCTestCase {
 
         XCTAssertEqual(self.sink.presented.map(\.kind), [.attention, .eat])
     }
+
+    func testDuplicateDropIsMovedToDone() throws {
+        let folder = try self.folder()
+        try self.drop(#"{"kind":"eat"}"#, named: "one.json", in: folder)
+        try self.drop(#"{"kind":"eat"}"#, named: "two.json", in: folder)
+
+        _ = DropFolderScanner(folder: folder, service: TestServices.make(sink: self.sink)).scan()
+
+        XCTAssertEqual(self.sink.presented.count, 1)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.done.appendingPathComponent("two.json").path))
+    }
 }
