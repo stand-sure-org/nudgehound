@@ -5,37 +5,35 @@ import UniformTypeIdentifiers
 @MainActor
 enum LinkOpener {
     private static let runnableTypes: [UTType] = [.application, .applicationBundle, .executable, .script, .package]
-    private static let runnableExtensions: Set<String> = [
-        "action", "command", "fileloc", "inetloc", "mobileconfig", "mpkg", "pkg", "prefpane",
-        "terminal", "tool", "webloc", "workflow",
-    ]
 
     static func open(_ link: NudgeLink) {
         guard link.isFile else {
             NSWorkspace.shared.open(link.url)
             return
         }
-        if self.mightRunCode(link.url) {
-            NSWorkspace.shared.activateFileViewerSelecting([link.url])
-        } else {
-            NSWorkspace.shared.open(link.url)
+        let target = link.url.resolvingSymlinksInPath()
+        switch FileLinkPolicy.action(for: self.facts(named: link.url, resolved: target)) {
+        case .open:
+            NSWorkspace.shared.open(target)
+        case .reveal:
+            NSWorkspace.shared.activateFileViewerSelecting([target])
         }
     }
 
-    private static func mightRunCode(_ url: URL) -> Bool {
-        if self.runnableExtensions.contains(url.pathExtension.lowercased()) {
-            return true
-        }
-        let values = try? url.resourceValues(forKeys: [.contentTypeKey, .isDirectoryKey, .isPackageKey])
-        if values?.isDirectory == true {
-            return values?.isPackage == true
-        }
-        if FileManager.default.isExecutableFile(atPath: url.path) {
-            return true
-        }
-        guard let type = values?.contentType else {
-            return false
-        }
-        return self.runnableTypes.contains { type.conforms(to: $0) }
+    private static func facts(named url: URL, resolved: URL) -> FileFacts {
+        let keys: Set<URLResourceKey> = [.contentTypeKey, .isDirectoryKey, .isPackageKey]
+        let values = try? resolved.resourceValues(forKeys: keys)
+        return FileFacts(
+            pathExtensions: [url.pathExtension, resolved.pathExtension],
+            exists: values != nil,
+            isDirectory: values?.isDirectory == true,
+            isPackage: values?.isPackage == true,
+            isExecutable: FileManager.default.isExecutableFile(atPath: resolved.path),
+            typeMightRunCode: values?.contentType.map(self.mightRunCode)
+        )
+    }
+
+    private static func mightRunCode(_ type: UTType) -> Bool {
+        self.runnableTypes.contains { type.conforms(to: $0) }
     }
 }

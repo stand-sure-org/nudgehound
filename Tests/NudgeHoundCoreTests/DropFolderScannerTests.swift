@@ -36,6 +36,15 @@ final class DropFolderScannerTests: XCTestCase {
         XCTAssertEqual(try folder.pendingFiles(), [])
     }
 
+    func testDropCarriesItsLink() throws {
+        let folder = try self.folder()
+        try self.drop(#"{"kind":"attention","link":"/Users/me/report.pdf"}"#, named: "report.json", in: folder)
+
+        _ = DropFolderScanner(folder: folder, service: TestServices.make(sink: self.sink)).scan()
+
+        XCTAssertEqual(self.sink.presented.map(\.link?.label), ["report.pdf"])
+    }
+
     func testBadDropIsMovedToRejected() throws {
         let folder = try self.folder()
         try self.drop("not json", named: "oops.json", in: folder)

@@ -68,7 +68,7 @@ The request body is JSON:
 | `source`  | no       | who is calling, up to 40 characters; shown as "from …" under the message |
 | `pose`    | no       | `card`, `gate` or `door`; anything else falls back to the kind's own pose |
 | `id`      | no       | your own name for this nudge, up to 64 characters, so you can recall it later |
-| `link`    | no       | an `http`/`https` URL, a local `file://` URL or an absolute path, up to 2048 characters; clicking the dog opens it |
+| `link`    | no       | an `http`/`https` URL (plain `http` to any host is allowed), a local `file://` URL or an absolute path, up to 2048 characters; clicking the dog opens it |
 
 Unknown fields are ignored, so a client can send `source` or `pose` to an older NudgeHound without
 breaking. `critical` is new, though: an older NudgeHound rejects it with a 422. An older NudgeHound also
@@ -168,9 +168,10 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
 - Requests with a `Host` other than `127.0.0.1:<port>` or `localhost:<port>`, or with any `Origin` header, are
   refused. That stops web pages, including DNS rebinding tricks, from fetching the dog.
 - Bodies over 64 KB, chunked uploads and slow connections (5 s) are cut off.
-- A `link` opens only when you click the dog. A file link to something that can run code (an app, an
-  executable or script, `.command`, `.terminal`, `.workflow`, an installer package, a `.webloc` and the like)
-  is shown in Finder instead of opened. Nothing logs the link, but a drop file is kept whole in `done/`, so
+- A `link` opens only when you click the dog. A file link is followed through symlinks first, then opened
+  only if it is a plain document or folder. Anything that can run code (an app, an executable or script,
+  `.command`, `.terminal`, `.workflow`, `.shortcut`, a disk image or installer package, a `.webloc` and the
+  like), anything missing, and anything whose type macOS can't tell is shown in Finder instead. Nothing logs the link, but a drop file is kept whole in `done/`, so
   don't put a long-lived secret in it.
 
 ## What's left
