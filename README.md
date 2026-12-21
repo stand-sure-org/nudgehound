@@ -73,6 +73,7 @@ scripts/nudge.sh suspicious "The deploy log has a new error" high
 scripts/nudge.sh attention "Claude Code needs you" high
 scripts/nudge.sh attention "Card 42 needs your decision" high card
 scripts/nudge.sh attention "The breaker is open" critical gate
+scripts/nudge.sh attention "Weekly report is ready" normal card ~/Reports/week-51.pdf
 ```
 
 The request body is JSON:
@@ -85,9 +86,11 @@ The request body is JSON:
 | `source`  | no       | who is calling, up to 40 characters; shown as "from …" under the message |
 | `pose`    | no       | `card`, `gate` or `door`; anything else falls back to the kind's own pose |
 | `id`      | no       | your own name for this nudge, up to 64 characters, so you can recall it later |
+| `link`    | no       | an `http`/`https` URL (plain `http` to any host is allowed), a local `file://` URL or an absolute path, up to 2048 characters; clicking the dog opens it |
 
 Unknown fields are ignored, so a client can send `source` or `pose` to an older NudgeHound without
-breaking. `critical` is new, though: an older NudgeHound rejects it with a 422.
+breaking. `critical` is new, though: an older NudgeHound rejects it with a 422. An older NudgeHound also
+ignores `link`, so its dog just leaves when clicked.
 
 Replies: `202 {"status":"shown"}`, `202 {"status":"quiet"}` during quiet hours or a snooze,
 `202 {"status":"duplicate"}` for a repeat, `422 {"status":"rejected","problems":[...]}`, `401` without the token,
@@ -101,6 +104,10 @@ in the menu.
 - **Waiting line:** nudges wait their turn, most urgent first. At most 8 wait; past that the least urgent,
   newest one is dropped. So `shown` means "accepted into the line": while a critical dog waits for a click, a
   low nudge answered `shown` may never appear, and a resend inside 60 seconds still answers `duplicate`.
+- **Links:** with a `link`, the bubble says "click to open" and names only the host (and port) or the file
+  name, never the path, query or fragment. Clicking the dog opens the link and sends the dog away; **Dismiss
+  dog** sends it away without opening anything. Any other scheme (`javascript:`, `ssh:`, app schemes, ...) is
+  rejected with a 422.
 - **Critical:** the dog jumps about in its corner in bursts of three, like a dog when someone knocks at the
   door, and stays until you click it or pick **Dismiss dog**. Don't resend a critical nudge while it's still up: a
   repeat more than 60 seconds later joins the line and comes straight back after the click.
@@ -179,6 +186,11 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
 - Requests with a `Host` other than `127.0.0.1:<port>` or `localhost:<port>`, or with any `Origin` header, are
   refused. That stops web pages, including DNS rebinding tricks, from fetching the dog.
 - Bodies over 64 KB, chunked uploads and slow connections (5 s) are cut off.
+- A `link` opens only when you click the dog. A file link is followed through symlinks first, then opened
+  only if it is a plain document or folder. Anything that can run code (an app, an executable or script,
+  `.command`, `.terminal`, `.workflow`, `.shortcut`, a disk image or installer package, a `.webloc` and the
+  like), anything missing, and anything whose type macOS can't tell is shown in Finder instead. Nothing logs the link, but a drop file is kept whole in `done/`, so
+  don't put a long-lived secret in it.
 
 ## What's left
 

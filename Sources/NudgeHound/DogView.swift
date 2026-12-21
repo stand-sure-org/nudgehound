@@ -12,7 +12,12 @@ struct DogView: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 6) {
-            SpeechBubble(text: self.nudge.message, symbol: self.pose.symbol, caller: self.nudge.caller)
+            SpeechBubble(
+                text: self.nudge.message,
+                symbol: self.pose.symbol,
+                caller: self.nudge.caller,
+                linkLabel: self.nudge.link?.label
+            )
             DogFigure(pose: self.pose, wagging: self.wagging)
                 .frame(width: 180, height: 130)
                 .offset(x: self.shuffle, y: self.bouncing ? -22 : 0)
@@ -21,13 +26,20 @@ struct DogView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .offset(x: self.arrived ? 0 : 420)
         .contentShape(Rectangle())
-        .onTapGesture { self.onDismiss() }
+        .onTapGesture { self.clicked() }
         .onAppear { self.arrive() }
         .task { await self.knockWhileShown() }
     }
 
     private var pose: DogPose {
         DogPose(kind: self.nudge.kind, pose: self.nudge.pose)
+    }
+
+    private func clicked() {
+        if let link = self.nudge.link {
+            LinkOpener.open(link)
+        }
+        self.onDismiss()
     }
 
     private func arrive() {

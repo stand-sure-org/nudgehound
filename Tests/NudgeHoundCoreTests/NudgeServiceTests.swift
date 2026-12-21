@@ -61,6 +61,19 @@ final class NudgeServiceTests: XCTestCase {
         XCTAssertEqual(sink.presented.count, 1)
     }
 
+    func testADifferentLinkIsStillADuplicate() {
+        let sink = RecordingSink()
+        let service = TestServices.make(sink: sink)
+
+        _ = service.submit(NudgeRequest(kind: "attention", link: "https://example.com/a"), source: .http)
+        let outcome = service.submit(NudgeRequest(kind: "attention", link: "https://example.com/b"), source: .http)
+
+        guard case .duplicate = outcome else {
+            return XCTFail("expected duplicate, got \(outcome)")
+        }
+        XCTAssertEqual(sink.presented.map(\.link?.url.absoluteString), ["https://example.com/a"])
+    }
+
     func testQuietNudgeDoesNotCountAsSeen() {
         let sink = RecordingSink()
         let repeats = RecentNudges(window: 60)

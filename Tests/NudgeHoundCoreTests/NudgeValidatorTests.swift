@@ -99,6 +99,16 @@ final class NudgeValidatorTests: XCTestCase {
         XCTAssertEqual(self.problems(NudgeRequest(kind: "eat", id: id)), [.idTooLong(65)])
     }
 
+    func testLinkIsCarriedOnTheNudge() {
+        let nudge = self.validator.validate(NudgeRequest(kind: "eat", link: "https://example.com/x"), source: .http).nudge
+
+        XCTAssertEqual(nudge?.link?.label, "example.com")
+    }
+
+    func testBadLinkRejectsTheNudge() {
+        XCTAssertEqual(self.problems(NudgeRequest(kind: "eat", link: "javascript:alert(1)")), [.unsupportedLink])
+    }
+
     private func problems(_ request: NudgeRequest) -> [NudgeProblem] {
         guard case let .failure(rejection) = self.validator.validate(request, source: .http) else {
             return []

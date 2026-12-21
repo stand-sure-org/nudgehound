@@ -27,6 +27,21 @@ final class NudgeHTTPHandlerTests: XCTestCase {
         XCTAssertEqual(self.sink.presented.map(\.message), ["Lunch?"])
     }
 
+    func testLinkIsDecodedFromTheBody() {
+        let body = #"{"kind":"attention","link":"http://127.0.0.1:47824/#ask=a1&ticket=t"}"#
+        _ = self.handler().handle(TestRequests.nudge(body))
+
+        XCTAssertEqual(self.sink.presented.map(\.link?.label), ["127.0.0.1:47824"])
+    }
+
+    func testUnsupportedLinkIsRejectedWithoutEchoingIt() {
+        let response = self.handler().handle(TestRequests.nudge(#"{"kind":"attention","link":"javascript:secret"}"#))
+
+        XCTAssertEqual(response.status, 422)
+        XCTAssertFalse(String(decoding: response.body, as: UTF8.self).contains("secret"))
+        XCTAssertTrue(self.sink.presented.isEmpty)
+    }
+
     func testQuietHoursAnswerQuiet() {
         let response = self.handler(quiet: true).handle(TestRequests.nudge(#"{"kind":"eat"}"#))
 
