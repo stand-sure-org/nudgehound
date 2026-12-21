@@ -4,6 +4,7 @@ struct SpeechBubble: View {
     let text: String
     let symbol: String
     let caller: String?
+    let linkLabel: String?
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -13,6 +14,7 @@ struct SpeechBubble: View {
                     .font(.system(size: 15, weight: .medium, design: .rounded))
                     .fixedSize(horizontal: false, vertical: true)
                 self.callerLine
+                self.linkLine
             }
         }
         .foregroundStyle(Color.black)
@@ -27,6 +29,17 @@ struct SpeechBubble: View {
             Text("from \(caller)")
                 .font(.system(size: 11, weight: .regular, design: .rounded))
                 .foregroundStyle(Color.gray)
+        }
+    }
+
+    @ViewBuilder
+    private var linkLine: some View {
+        if let label = self.linkLabel {
+            Label("click to open \(label)", systemImage: "arrow.up.right.square")
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundStyle(Color.blue)
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
     }
 }

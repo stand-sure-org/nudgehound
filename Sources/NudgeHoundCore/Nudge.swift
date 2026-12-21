@@ -8,6 +8,7 @@ public struct Nudge: Equatable, Sendable {
     public let caller: String?
     public let pose: NudgePose?
     public let id: String?
+    public let link: NudgeLink?
 
     public init(
         kind: NudgeKind,
@@ -16,7 +17,8 @@ public struct Nudge: Equatable, Sendable {
         source: NudgeSource,
         caller: String? = nil,
         pose: NudgePose? = nil,
-        id: String? = nil
+        id: String? = nil,
+        link: NudgeLink? = nil
     ) {
         self.kind = kind
         self.message = message
@@ -25,5 +27,6 @@ public struct Nudge: Equatable, Sendable {
         self.caller = caller
         self.pose = pose
         self.id = id
+        self.link = link
     }
 }

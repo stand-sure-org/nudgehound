@@ -8,6 +8,7 @@ public struct NudgeRequest: Decodable, Equatable, Sendable {
     public let pose: String?
     public let id: String?
     public let recall: String?
+    public let link: String?
 
     public init(
         kind: String?,
@@ -16,7 +17,8 @@ public struct NudgeRequest: Decodable, Equatable, Sendable {
         source: String? = nil,
         pose: String? = nil,
         id: String? = nil,
-        recall: String? = nil
+        recall: String? = nil,
+        link: String? = nil
     ) {
         self.kind = kind
         self.message = message
@@ -25,5 +27,6 @@ public struct NudgeRequest: Decodable, Equatable, Sendable {
         self.pose = pose
         self.id = id
         self.recall = recall
+        self.link = link
     }
 }

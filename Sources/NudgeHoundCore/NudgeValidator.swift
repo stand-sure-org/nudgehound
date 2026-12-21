@@ -5,6 +5,8 @@ public struct NudgeValidator: NudgeValidating {
     public static let maxCallerLength = 40
     public static let maxIdLength = 64
 
+    private let links = LinkParser()
+
     public init() {}
 
     public func validate(_ request: NudgeRequest, source: NudgeSource) -> Result<Nudge, NudgeRejection> {
@@ -14,6 +16,7 @@ public struct NudgeValidator: NudgeValidating {
         let message = self.parseMessage(request.message, into: &problems)
         let caller = self.parseCaller(request.source, into: &problems)
         let id = self.parseId(request.id, into: &problems)
+        let link = self.links.parse(request.link, into: &problems)
         guard let kind, let urgency, problems.isEmpty else {
             return .failure(NudgeRejection(problems: problems))
         }
@@ -25,7 +28,8 @@ public struct NudgeValidator: NudgeValidating {
             source: source,
             caller: caller,
             pose: pose,
-            id: id
+            id: id,
+            link: link
         )
         return .success(nudge)
     }
