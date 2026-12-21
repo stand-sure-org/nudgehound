@@ -45,7 +45,8 @@ Developer ID certificate and notarized.
 ### Start at login (launchd)
 
 `scripts/install-agent.sh` builds the app, copies it to `~/Applications/NudgeHound.app` and installs a launchd
-agent with [pyxis](https://github.com/stand-sure-org/pyxis) from `packaging/nudgehound.pyxis.toml`:
+agent with [pyxis](https://github.com/stand-sure-org/pyxis) from `packaging/nudgehound.pyxis.toml`. It
+expects a pyxis checkout at `~/services/pyxis`; set `PYXIS_DIR` to use another one.
 
 ```sh
 PYXIS_SIGN_ID=<sha1 from security find-identity -v -p codesigning> scripts/install-agent.sh
