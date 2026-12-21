@@ -1,0 +1,22 @@
+# pyxis manifest for NudgeHound (stand-sure-org/pyxis). Install with scripts/install-agent.sh.
+# The menu-bar app is copied to ~/Applications/NudgeHound.app. pyxis wraps a launcher around it in
+# ~/Applications/Cygnus/NudgeHound.app, so Login Items shows "NudgeHound" with the dog icon.
+# The launcher execs the app's own binary, so launchd tracks the real process. Don't use /usr/bin/open.
+# Check the generated plists with `deno task pyxis plist <this file>` from the pyxis checkout.
+
+[app]
+id = "io.standsure.nudgehound.agent"
+name = "NudgeHound"
+version = "0.1.0"
+icon = "nudgehound-icon.png"
+arguments = ["~/Applications/NudgeHound.app/Contents/MacOS/NudgeHound"]
+
+[launchd]
+label = "io.standsure.nudgehound"
+log_path = "~/Library/Logs/NudgeHound/nudgehound.log"
+run_at_load = true
+# Quit from the menu exits 0 and stays quit; a crash is restarted.
+keep_alive = { successful_exit = false }
+throttle_interval = 10
+process_type = "Interactive"
+limit_load_to_session_type = "Aqua"

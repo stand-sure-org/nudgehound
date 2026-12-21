@@ -42,6 +42,24 @@ To get a double-clickable app instead, run `scripts/make-app.sh` and open `build
 It is ad-hoc signed only, so it will run on your Mac but not on anyone else's until it is signed with a
 Developer ID certificate and notarized.
 
+### Start at login (launchd)
+
+`scripts/install-agent.sh` builds the app, copies it to `~/Applications/NudgeHound.app` and installs a launchd
+agent with [pyxis](https://github.com/stand-sure-org/pyxis) from `packaging/nudgehound.pyxis.toml`:
+
+```sh
+PYXIS_SIGN_ID=<sha1 from security find-identity -v -p codesigning> scripts/install-agent.sh
+```
+
+Login Items then shows **NudgeHound** with the dog icon. The agent (`io.standsure.nudgehound`) starts at
+login and after a crash, but stays quit when you pick **Quit** from the menu. Start it again with
+`launchctl kickstart gui/$(id -u)/io.standsure.nudgehound`. Run the script again after pulling to update. Once
+launchd owns NudgeHound, don't also open `build/NudgeHound.app`: the second copy can't get the port. Logs go
+to `~/Library/Logs/NudgeHound/`.
+
+`packaging/nudgehound-icon.png` is the SwiftUI dog itself, rendered with
+`.build/debug/NudgeHound --render-icon packaging/nudgehound-icon.png`.
+
 ## Send a nudge
 
 On first run NudgeHound writes `~/Library/Application Support/NudgeHound/config.json` (mode 600) with a random
@@ -168,7 +186,7 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
   Each would call `NudgeService.submit` with its own source.
 - Better dog art and more poses (walk-off animation, sleeping for quiet hours, chasing a squirrel once
   something calls for it).
-- Settings in the menu instead of editing `config.json`; launch at login.
+- Settings in the menu instead of editing `config.json`.
 - Developer ID signing and notarization so the app can be shared.
 - Before open sourcing: decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).
 
