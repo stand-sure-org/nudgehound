@@ -9,6 +9,8 @@ public struct Escalation: Equatable, Sendable {
         self.stage = stage
     }
 
+    public static let needsOutLine = "Really need to go out. Like, now."
+
     public var line: String {
         switch self.count {
         case 1: "Still here…"

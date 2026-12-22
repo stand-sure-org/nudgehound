@@ -23,6 +23,13 @@ public struct EscalationLadder: Sendable {
         return EscalationStep(escalation: escalation, delay: self.delays[count - 1])
     }
 
+    public func wiggleDelay(for nudge: Nudge) -> TimeInterval? {
+        guard nudge.urgency == .critical, nudge.escalate != false else {
+            return nil
+        }
+        return self.delays.first
+    }
+
     private func escalates(_ nudge: Nudge) -> Bool {
         guard nudge.urgency != .critical else {
             return false

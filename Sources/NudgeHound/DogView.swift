@@ -4,23 +4,25 @@ import SwiftUI
 struct DogView: View {
     let nudge: Nudge
     let stage: EscalationStage?
+    let wiggleAfter: Double?
     let onDismiss: @MainActor () -> Void
 
     @State private var arrived = false
     @State private var wagging = false
     @State private var bouncing = false
     @State private var shuffle: CGFloat = 0
+    @State private var needsOut = false
 
     var body: some View {
         self.layout {
             SpeechBubble(
                 text: self.nudge.message,
-                nag: self.nudge.escalation?.line,
+                nag: self.needsOut ? Escalation.needsOutLine : self.nudge.escalation?.line,
                 symbol: self.pose.symbol,
                 caller: self.nudge.caller,
                 linkLabel: self.nudge.link?.label
             )
-            DogFigure(pose: self.pose, wagging: self.wagging, marking: self.stage == .marks)
+            DogFigure(pose: self.pose, wagging: self.wagging, marking: self.stage == .marks, crossing: self.needsOut)
                 .frame(width: 180, height: 130)
                 .offset(x: self.shuffle, y: self.bouncing ? -22 : 0)
         }
@@ -31,6 +33,7 @@ struct DogView: View {
         .onTapGesture { self.clicked() }
         .onAppear { self.arrive() }
         .task { await self.knockWhileShown() }
+        .task { await self.waitUntilNeedsOut() }
     }
 
     private var layout: AnyLayout {
@@ -64,9 +67,36 @@ struct DogView: View {
             return
         }
         while !Task.isCancelled {
-            await self.knockThreeTimes()
-            try? await Task.sleep(for: .seconds(2.4))
+            if self.needsOut {
+                await self.doTheDance()
+            } else {
+                await self.knockThreeTimes()
+                try? await Task.sleep(for: .seconds(2.4))
+            }
         }
+    }
+
+    private func waitUntilNeedsOut() async {
+        guard let delay = self.wiggleAfter else {
+            return
+        }
+        try? await Task.sleep(for: .seconds(delay))
+        guard !Task.isCancelled else {
+            return
+        }
+        withAnimation(.spring(duration: 0.3)) { self.needsOut = true }
+    }
+
+    private func doTheDance() async {
+        for step: CGFloat in [-8, 8, -8, 8, -8, 8, 0] {
+            withAnimation(.easeInOut(duration: 0.09)) {
+                self.shuffle = step
+                self.bouncing.toggle()
+            }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        withAnimation(.easeIn(duration: 0.1)) { self.bouncing = false }
+        try? await Task.sleep(for: .milliseconds(500))
     }
 
     private func knockThreeTimes() async {

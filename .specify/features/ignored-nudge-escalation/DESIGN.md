@@ -1,8 +1,9 @@
 # Design: ignored-nudge escalation
 
-**Version:** 1.3 (phase 3 built)
+**Version:** 1.4 (phase 4 built)
 **Date:** 2026-12-22
-**Changes:** Phase 3 shipped: the `marks` stage (raised leg, a puddle grown by `PuddleGrowth` to a 35% cap, staying
+**Changes:** Phase 4 shipped: a critical dog still up after the first delay (`EscalationLadder.wiggleDelay`) swaps
+its knock for a cross-legged shuffle and the "Really need to go out" line. (1.3: phase 3 shipped: the `marks` stage (raised leg, a puddle grown by `PuddleGrowth` to a 35% cap, staying
 until clicked) and Polite mode, which renders `marks` as `sitsOnWindow`. (1.2: phase 2 shipped: window picking, the coordinate flip, stage placement and the paw trail are pure Core
 functions; the app follows whatever window is in front. The sitting stage puts the bubble beside the dog. Found
 and fixed: NSHostingView was resizing every dog panel. (1.1: phase 1, owner answers.)
@@ -88,7 +89,7 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 | `pawPrints` | A trail of paw prints crosses the window, then the dog arrives at its bottom edge. | prints panel over the window, click-through |
 | `sitsOnWindow` | The dog sits on the window's title bar, tail wagging, and the bubble points down. | dog panel placed by the window frame |
 | `marks` | The dog stands at the window's lower edge, lifts a leg, and a translucent puddle spreads from under it over about 60 s, capped at 35% of the window's area. Stays until clicked. | puddle panel over the window, click-through; dog panel clickable |
-| wiggle (critical, any stage) | Cross-legged dance by the door, from the existing door pose and bounce. | existing |
+| wiggle (critical) | After the first delay, the knock becomes a cross-legged shuffle (front legs crossed, quick side-to-side steps) with "Really need to go out. Like, now." Any pose. | existing |
 
 - Every panel except the dog's sets `ignoresMouseEvents = true`. Nothing ever takes clicks or keys away from the
   owner's window, so no stage can block work.
@@ -116,7 +117,7 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 | 1 | `DismissReason`, `Escalations` and ladder in Core with tests; `returns` stage (done) | 3 |
 | 2 | `FrontWindowLocator` and geometry; `pawPrints` and `sitsOnWindow` (done) | 5 |
 | 3 | `marks` (puddle panel, growth, cap, fade) and Polite mode (done) | 5 |
-| 4 | Critical wiggle | 3 |
+| 4 | Critical wiggle (done) | 3 |
 
 Each phase is its own PR and is useful on its own.
 
