@@ -74,6 +74,11 @@ final class EscalationsTests: XCTestCase {
         XCTAssertNil(self.escalations.left(last, reason: .timedOut))
     }
 
+    func testWiggleDelayComesFromTheLadder() {
+        XCTAssertEqual(self.escalations.wiggleDelay(for: self.nudge(urgency: .critical)), 120)
+        XCTAssertNil(self.escalations.wiggleDelay(for: self.nudge(urgency: .normal)))
+    }
+
     private func nudge(id: String? = nil, urgency: Urgency = .normal) -> Nudge {
         Nudge(kind: .attention, message: "look", urgency: urgency, source: .http, id: id)
     }

@@ -46,7 +46,8 @@ final class OverlayController {
         let shown = self.generation
         let panel = OverlayPanel.make(frame: OverlayPlacement.frame())
         let stage = nudge.escalation?.stage.rendered(polite: self.polite)
-        panel.contentView = FixedHostingView.make(DogView(nudge: nudge, stage: stage, wiggleAfter: self.escalations.wiggleDelay(for: nudge)) { [weak self] in
+        let wiggleAfter = self.escalations.wiggleDelay(for: nudge)
+        panel.contentView = FixedHostingView.make(DogView(nudge: nudge, stage: stage, wiggleAfter: wiggleAfter) { [weak self] in
             self?.dismiss(shown, reason: .clicked)
         })
         let scene = StageScene(stage: stage, dogPanel: panel)
