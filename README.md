@@ -39,9 +39,12 @@ A paw print appears in the menu bar. Open it and pick **Try: Eat** to see the do
 pose and the knock. With a menu-bar manager such as Hidden Bar, ⌘-drag the paw to where you want it once;
 macOS remembers the spot across restarts.
 
-To get a double-clickable app instead, run `scripts/make-app.sh` and open `build/NudgeHound.app`.
-It is ad-hoc signed only, so it will run on your Mac but not on anyone else's until it is signed with a
-Developer ID certificate and notarized.
+To get a double-clickable app instead, run `scripts/make-app.sh` and open `build/NudgeHound.app`. Set
+`NUDGEHOUND_SIGN_ID` to your Developer ID identity's SHA1 (`security find-identity -v -p codesigning`) and the
+app is signed with it, with the hardened runtime and a timestamp. Without it the app is ad-hoc signed, as in
+CI: it runs on your Mac, but macOS may forget privacy grants on every rebuild. Either way it won't open on
+anyone else's Mac until it is notarized. NudgeHound needs no App ID or provisioning profile: it uses no
+capability that requires one.
 
 ### Start at login (launchd)
 
@@ -55,7 +58,8 @@ PYXIS_SIGN_ID=<sha1 from security find-identity -v -p codesigning> scripts/insta
 
 Login Items then shows **NudgeHound** with the dog icon. The agent (`io.standsure.nudgehound`) starts at
 login and after a crash, but stays quit when you pick **Quit** from the menu. Start it again with
-`launchctl kickstart gui/$(id -u)/io.standsure.nudgehound`. Run the script again after pulling to update. Once
+`launchctl kickstart gui/$(id -u)/io.standsure.nudgehound`. Run the script again after pulling to update; it
+signs the app with the same `PYXIS_SIGN_ID`. Once
 launchd owns NudgeHound, start it only with `kickstart`, not by opening `build/NudgeHound.app` or
 `~/Applications/NudgeHound.app`: a copy launchd didn't start holds the port, and the install script refuses to
 run while one is up. Logs go
@@ -204,7 +208,7 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
 - Better dog art and more poses (walk-off animation, sleeping for quiet hours, chasing a squirrel once
   something calls for it).
 - Settings in the menu instead of editing `config.json`.
-- Developer ID signing and notarization so the app can be shared.
+- Notarization so the app can be shared (Developer ID signing is done).
 - Before open sourcing: decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).
 
 Code is under the [MIT license](LICENSE). NudgeHound™ and the dog are covered by [TRADEMARKS.md](TRADEMARKS.md).
