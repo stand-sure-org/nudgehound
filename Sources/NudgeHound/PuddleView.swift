@@ -18,14 +18,20 @@ struct PuddleView: View {
     private func puddle(in size: CGSize) -> some View {
         let puddle = PuddleGrowth.size(in: size, progress: self.progress)
         return ZStack {
-            Ellipse().frame(width: puddle.width, height: puddle.height)
-            Ellipse().frame(width: puddle.width * 0.45, height: puddle.height * 0.7).offset(x: -puddle.width * 0.38, y: -puddle.height * 0.12)
-            Ellipse().frame(width: puddle.width * 0.35, height: puddle.height * 0.55).offset(x: puddle.width * 0.36, y: puddle.height * 0.1)
+            self.blob(puddle, width: 1, height: 1, x: 0, y: 0)
+            self.blob(puddle, width: 0.45, height: 0.7, x: -0.38, y: -0.12)
+            self.blob(puddle, width: 0.35, height: 0.55, x: 0.36, y: 0.1)
         }
         .foregroundStyle(Self.tint)
         .compositingGroup()
         .opacity(0.38)
         .position(x: self.centerX(puddle.width, in: size.width), y: size.height - puddle.height / 2 - 8)
+    }
+
+    private func blob(_ puddle: CGSize, width: CGFloat, height: CGFloat, x: CGFloat, y: CGFloat) -> some View {
+        Ellipse()
+            .frame(width: puddle.width * width, height: puddle.height * height)
+            .offset(x: puddle.width * x, y: puddle.height * y)
     }
 
     private func centerX(_ width: CGFloat, in available: CGFloat) -> CGFloat {
