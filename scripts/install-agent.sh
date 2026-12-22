@@ -25,7 +25,7 @@ for pid in $(pgrep -x NudgeHound || true); do
   fi
 done
 
-"${root}/scripts/make-app.sh"
+NUDGEHOUND_SIGN_ID="${PYXIS_SIGN_ID}" "${root}/scripts/make-app.sh"
 mkdir -p "${HOME}/Applications" "${HOME}/Library/Logs/NudgeHound"
 staged="${target}.new"
 previous="${target}.old"
