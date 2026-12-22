@@ -43,6 +43,22 @@ final class ConfigStoreTests: XCTestCase {
         }
     }
 
+    func testEscalationDelaysDefaultAndCanBeSetInMinutes() {
+        XCTAssertEqual(NudgeHoundConfig(token: TestRequests.token).escalationDelays, EscalationLadder.defaultDelays)
+        let tuned = NudgeHoundConfig(token: TestRequests.token, escalationMinutes: [1, 2.5])
+
+        XCTAssertEqual(tuned.escalationDelays, [60, 150])
+    }
+
+    func testNonPositiveEscalationMinutesAreRefused() throws {
+        let store = try self.store()
+        try store.save(NudgeHoundConfig(token: TestRequests.token, escalationMinutes: [2, 0]))
+
+        XCTAssertThrowsError(try store.load()) { error in
+            XCTAssertEqual(error as? ConfigProblem, .escalationMinutesNotPositive)
+        }
+    }
+
     func testDropFolderDefaultsBesideTheConfig() throws {
         let store = try self.store()
         let folder = store.dropFolder(for: NudgeHoundConfig(token: TestRequests.token))

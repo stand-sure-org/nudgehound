@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SpeechBubble: View {
     let text: String
+    let nag: String?
     let symbol: String
     let caller: String?
     let linkLabel: String?
@@ -10,6 +11,7 @@ struct SpeechBubble: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: self.symbol).font(.title3)
             VStack(alignment: .leading, spacing: 4) {
+                self.nagLine
                 Text(self.text)
                     .font(.system(size: 15, weight: .medium, design: .rounded))
                     .fixedSize(horizontal: false, vertical: true)
@@ -21,6 +23,15 @@ struct SpeechBubble: View {
         .padding(12)
         .frame(maxWidth: 300, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16).fill(Color.white).shadow(radius: 4))
+    }
+
+    @ViewBuilder
+    private var nagLine: some View {
+        if let nag = self.nag {
+            Text(nag)
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.orange)
+        }
     }
 
     @ViewBuilder

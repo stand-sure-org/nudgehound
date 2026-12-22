@@ -19,6 +19,14 @@ public enum Urgency: String, CaseIterable, Codable, Sendable, Comparable {
         self >= .high
     }
 
+    public var escalatesByDefault: Bool {
+        self == .normal || self == .high
+    }
+
+    public var highestEscalation: EscalationStage {
+        self >= .high ? .sitsOnWindow : .marks
+    }
+
     public var knocks: Bool {
         self == .critical
     }

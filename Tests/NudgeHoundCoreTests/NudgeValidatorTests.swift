@@ -1,3 +1,4 @@
+import Foundation
 import NudgeHoundCore
 import XCTest
 
@@ -107,6 +108,20 @@ final class NudgeValidatorTests: XCTestCase {
 
     func testBadLinkRejectsTheNudge() {
         XCTAssertEqual(self.problems(NudgeRequest(kind: "eat", link: "javascript:alert(1)")), [.unsupportedLink])
+    }
+
+    func testEscalateIsPassedThroughAndFreshNudgesHaveNoEscalation() {
+        let nudge = self.validator.validate(NudgeRequest(kind: "eat", escalate: false), source: .http).nudge
+
+        XCTAssertEqual(nudge?.escalate, false)
+        XCTAssertNil(nudge?.escalation)
+        XCTAssertNil(self.validator.validate(NudgeRequest(kind: "eat"), source: .http).nudge?.escalate)
+    }
+
+    func testEscalateDecodesFromJSON() throws {
+        let request = try JSONDecoder().decode(NudgeRequest.self, from: Data(#"{"kind":"eat","escalate":true}"#.utf8))
+
+        XCTAssertEqual(request.escalate, true)
     }
 
     private func problems(_ request: NudgeRequest) -> [NudgeProblem] {

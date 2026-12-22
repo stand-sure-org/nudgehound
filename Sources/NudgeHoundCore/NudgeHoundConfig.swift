@@ -8,17 +8,24 @@ public struct NudgeHoundConfig: Codable, Equatable, Sendable {
     public var token: String
     public var quietHours: QuietHours?
     public var dropFolder: String?
+    public var escalationMinutes: [Double]?
 
     public init(
         port: Int = NudgeHoundConfig.defaultPort,
         token: String,
         quietHours: QuietHours? = nil,
-        dropFolder: String? = nil
+        dropFolder: String? = nil,
+        escalationMinutes: [Double]? = nil
     ) {
         self.port = port
         self.token = token
         self.quietHours = quietHours
         self.dropFolder = dropFolder
+        self.escalationMinutes = escalationMinutes
+    }
+
+    public var escalationDelays: [TimeInterval] {
+        self.escalationMinutes.map { $0.map { $0 * 60 } } ?? EscalationLadder.defaultDelays
     }
 
     public static func fresh(token: String) -> NudgeHoundConfig {
@@ -34,6 +41,9 @@ public struct NudgeHoundConfig: Codable, Equatable, Sendable {
         }
         guard self.token.count >= Self.minimumTokenLength else {
             throw ConfigProblem.tokenTooShort(self.token.count)
+        }
+        guard self.escalationMinutes?.allSatisfy({ $0 > 0 }) ?? true else {
+            throw ConfigProblem.escalationMinutesNotPositive
         }
     }
 }

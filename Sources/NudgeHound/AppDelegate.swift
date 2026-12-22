@@ -3,13 +3,12 @@ import NudgeHoundCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let overlay = OverlayController()
     private var runtime: AppRuntime?
     private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
-            let runtime = try AppRuntime.start(overlay: self.overlay)
+            let runtime = try AppRuntime.start()
             self.runtime = runtime
             self.statusItem = StatusMenu.install(runtime: runtime)
         } catch {
