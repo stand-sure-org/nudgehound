@@ -36,7 +36,8 @@ swift run NudgeHound
 ```
 
 A paw print appears in the menu bar. Open it and pick **Try: Eat** to see the dog. The menu also tries each
-pose and the knock.
+pose and the knock. With a menu-bar manager such as Hidden Bar, ⌘-drag the paw to where you want it once;
+macOS remembers the spot across restarts.
 
 To get a double-clickable app instead, run `scripts/make-app.sh` and open `build/NudgeHound.app`.
 It is ad-hoc signed only, so it will run on your Mac but not on anyone else's until it is signed with a

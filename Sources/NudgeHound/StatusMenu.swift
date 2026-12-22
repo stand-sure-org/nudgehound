@@ -5,6 +5,7 @@ import NudgeHoundCore
 enum StatusMenu {
     static func install(runtime: AppRuntime) -> NSStatusItem {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.autosaveName = "NudgeHound"
         item.button?.image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "NudgeHound")
         item.menu = self.menu(for: runtime)
         return item
