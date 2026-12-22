@@ -36,9 +36,9 @@ final class StageScene {
     }
 
     private func dogFrame(_ window: NSRect?) -> NSRect {
-        let visible = window.flatMap(self.visibleFrame) ?? .zero
-        let staged = StagePlacement.dogFrame(stage: self.stage, window: window, dogSize: OverlayPlacement.size(for: self.stage), visible: visible)
-        return staged ?? OverlayPlacement.frame()
+        let visible = window.flatMap(self.visibleFrame)
+        let staged = StagePlacement.dogFrame(stage: self.stage, window: window, visible: visible)
+        return staged ?? OverlayPlacement.frame(for: self.stage)
     }
 
     private func visibleFrame(containing window: NSRect) -> NSRect? {
@@ -50,19 +50,16 @@ final class StageScene {
             self.close()
             return
         }
-        if self.printsPanel?.frame.size != window.size {
-            self.close()
-        }
-        let panel = self.printsPanel ?? self.makePrintsPanel(size: window.size)
+        let panel = self.printsPanel ?? self.makePrintsPanel()
         panel.setFrame(window, display: true)
         panel.orderFrontRegardless()
         self.dogPanel.orderFrontRegardless()
     }
 
-    private func makePrintsPanel(size: CGSize) -> NSPanel {
-        let panel = OverlayPanel.make(frame: NSRect(origin: .zero, size: size))
+    private func makePrintsPanel() -> NSPanel {
+        let panel = OverlayPanel.make(frame: .zero)
         panel.ignoresMouseEvents = true
-        panel.contentView = FixedHostingView.make(PawPrintsView(size: size, reserved: OverlayPlacement.size.width))
+        panel.contentView = FixedHostingView.make(PawPrintsView())
         self.printsPanel = panel
         return panel
     }

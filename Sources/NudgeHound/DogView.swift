@@ -33,7 +33,7 @@ struct DogView: View {
     }
 
     private var layout: AnyLayout {
-        OverlayPlacement.bubbleBeside(self.nudge.escalation?.stage)
+        StagePlacement.bubbleBeside(self.nudge.escalation?.stage)
             ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
             : AnyLayout(VStackLayout(alignment: .trailing, spacing: 6))
     }
