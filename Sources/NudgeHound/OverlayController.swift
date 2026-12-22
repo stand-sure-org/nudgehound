@@ -11,6 +11,7 @@ final class OverlayController {
     private var showing: Nudge?
     private var scene: StageScene?
     private var generation = 0
+    var polite = false
 
     init(escalations: Escalations, quiet: any QuietPolicy) {
         self.escalations = escalations
@@ -44,10 +45,11 @@ final class OverlayController {
         self.generation += 1
         let shown = self.generation
         let panel = OverlayPanel.make(frame: OverlayPlacement.frame())
-        panel.contentView = FixedHostingView.make(DogView(nudge: nudge) { [weak self] in
+        let stage = nudge.escalation?.stage.rendered(polite: self.polite)
+        panel.contentView = FixedHostingView.make(DogView(nudge: nudge, stage: stage) { [weak self] in
             self?.dismiss(shown, reason: .clicked)
         })
-        let scene = StageScene(stage: nudge.escalation?.stage, dogPanel: panel)
+        let scene = StageScene(stage: stage, dogPanel: panel)
         scene.place()
         panel.orderFrontRegardless()
         self.panel = panel
@@ -56,7 +58,8 @@ final class OverlayController {
         if scene.followsWindow {
             self.follow(shown)
         }
-        if let seconds = nudge.urgency.displaySeconds {
+        let otherwise = nudge.urgency.displaySeconds
+        if let seconds = stage.map({ $0.displaySeconds(otherwise: otherwise) }) ?? otherwise {
             self.scheduleDismiss(shown, after: seconds)
         }
     }

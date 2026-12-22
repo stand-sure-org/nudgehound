@@ -6,6 +6,7 @@ struct DogFigure: View {
 
     let pose: DogPose
     let wagging: Bool
+    var marking = false
 
     var body: some View {
         ZStack {
@@ -30,9 +31,20 @@ struct DogFigure: View {
     private var legs: some View {
         HStack(spacing: 16) {
             ForEach(0..<4, id: \.self) { index in
-                self.leg(raised: index == 3 && self.pose.prop == .raisedPaw)
+                if index == 0 && self.marking {
+                    self.markingLeg
+                } else {
+                    self.leg(raised: index == 3 && self.pose.prop == .raisedPaw)
+                }
             }
         }
+    }
+
+    private var markingLeg: some View {
+        RoundedRectangle(cornerRadius: 5)
+            .fill(Self.coat)
+            .frame(width: 14, height: 30)
+            .rotationEffect(.degrees(55), anchor: .top)
     }
 
     private func leg(raised: Bool) -> some View {

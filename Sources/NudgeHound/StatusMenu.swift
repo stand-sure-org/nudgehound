@@ -24,12 +24,24 @@ enum StatusMenu {
         menu.addItem(.separator())
         menu.addItem(self.item("Snooze for an hour") { runtime.snoozeForAnHour() })
         menu.addItem(self.item("Resume nudges") { runtime.resume() })
+        menu.addItem(self.toggle("Polite mode (no puddle)", on: runtime.polite) { runtime.togglePolite() })
         menu.addItem(.separator())
         menu.addItem(self.item("Copy curl example") { runtime.copyCurlExample() })
         menu.addItem(self.item("Open drop folder") { runtime.openDropFolder() })
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit NudgeHound", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         return menu
+    }
+
+    private static func toggle(_ title: String, on: Bool, _ flip: @escaping @MainActor () -> Bool) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(MenuActionTarget.fire), keyEquivalent: "")
+        item.state = on ? .on : .off
+        let target = MenuActionTarget { [weak item] in
+            item?.state = flip() ? .on : .off
+        }
+        item.target = target
+        item.representedObject = target
+        return item
     }
 
     private static func item(_ title: String, _ handler: @escaping @MainActor () -> Void) -> NSMenuItem {

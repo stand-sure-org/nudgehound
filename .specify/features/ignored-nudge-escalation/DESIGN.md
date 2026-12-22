@@ -1,8 +1,9 @@
 # Design: ignored-nudge escalation
 
-**Version:** 1.2 (phase 2 built)
+**Version:** 1.3 (phase 3 built)
 **Date:** 2026-12-22
-**Changes:** Phase 2 shipped: window picking, the coordinate flip, stage placement and the paw trail are pure Core
+**Changes:** Phase 3 shipped: the `marks` stage (raised leg, a puddle grown by `PuddleGrowth` to a 35% cap, staying
+until clicked) and Polite mode, which renders `marks` as `sitsOnWindow`. (1.2: phase 2 shipped: window picking, the coordinate flip, stage placement and the paw trail are pure Core
 functions; the app follows whatever window is in front. The sitting stage puts the bubble beside the dog. Found
 and fixed: NSHostingView was resizing every dog panel. (1.1: phase 1, owner answers.)
 
@@ -86,13 +87,16 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 | `returns` | The dog comes back to the corner with "Still here…" before the message. | existing |
 | `pawPrints` | A trail of paw prints crosses the window, then the dog arrives at its bottom edge. | prints panel over the window, click-through |
 | `sitsOnWindow` | The dog sits on the window's title bar, tail wagging, and the bubble points down. | dog panel placed by the window frame |
-| `marks` | The dog walks to the window's lower edge, lifts a leg, and a translucent puddle spreads from the corner over about 60 s, capped at 35% of the window's area. | puddle panel over the window, click-through; dog panel clickable |
+| `marks` | The dog stands at the window's lower edge, lifts a leg, and a translucent puddle spreads from under it over about 60 s, capped at 35% of the window's area. Stays until clicked. | puddle panel over the window, click-through; dog panel clickable |
 | wiggle (critical, any stage) | Cross-legged dance by the door, from the existing door pose and bounce. | existing |
 
 - Every panel except the dog's sets `ignoresMouseEvents = true`. Nothing ever takes clicks or keys away from the
   owner's window, so no stage can block work.
-- **Polite mode** (phase 3): a paw-menu toggle that swaps `marks` for the dog lying down across the window's
-  bottom edge. Off by default and never switched on automatically.
+- **Polite mode** (phase 3, built): a paw-menu toggle, remembered across restarts, that renders `marks` as
+  `sitsOnWindow` (`EscalationStage.rendered(polite:)`). Off by default and never switched on automatically. A
+  lying-down pose would be a nicer gentle stage; sitting is what shipped.
+- The `marks` dog stays until clicked (`EscalationStage.displaySeconds(otherwise:)`), as the owner first asked:
+  "slowly cover ... until acknowledged". The puddle grows over 60 s and fades out over half a second on dismiss.
 - Acknowledging is clicking the dog, or "Acknowledge" in the paw menu (useful when the dog is behind something).
   No global key monitor: that would need Accessibility permission.
 - The window is re-sampled every second while a stage is up. If it moves, the overlay follows; if another app
@@ -111,7 +115,7 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 |---|---|---|
 | 1 | `DismissReason`, `Escalations` and ladder in Core with tests; `returns` stage (done) | 3 |
 | 2 | `FrontWindowLocator` and geometry; `pawPrints` and `sitsOnWindow` (done) | 5 |
-| 3 | `marks` (puddle panel, growth, cap, fade) and Polite mode | 5 |
+| 3 | `marks` (puddle panel, growth, cap, fade) and Polite mode (done) | 5 |
 | 4 | Critical wiggle | 3 |
 
 Each phase is its own PR and is useful on its own.

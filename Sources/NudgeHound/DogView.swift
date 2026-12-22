@@ -3,6 +3,7 @@ import SwiftUI
 
 struct DogView: View {
     let nudge: Nudge
+    let stage: EscalationStage?
     let onDismiss: @MainActor () -> Void
 
     @State private var arrived = false
@@ -19,7 +20,7 @@ struct DogView: View {
                 caller: self.nudge.caller,
                 linkLabel: self.nudge.link?.label
             )
-            DogFigure(pose: self.pose, wagging: self.wagging)
+            DogFigure(pose: self.pose, wagging: self.wagging, marking: self.stage == .marks)
                 .frame(width: 180, height: 130)
                 .offset(x: self.shuffle, y: self.bouncing ? -22 : 0)
         }
@@ -33,7 +34,7 @@ struct DogView: View {
     }
 
     private var layout: AnyLayout {
-        OverlayPlacement.bubbleBeside(self.nudge.escalation?.stage)
+        OverlayPlacement.bubbleBeside(self.stage)
             ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
             : AnyLayout(VStackLayout(alignment: .trailing, spacing: 6))
     }
