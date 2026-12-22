@@ -16,7 +16,8 @@ if [[ ! -d "${pyxis_dir}" ]]; then
   echo "pyxis not found at ${pyxis_dir} (set PYXIS_DIR)" >&2
   exit 1
 fi
-job_pid="$(launchctl print "gui/$(id -u)/io.standsure.nudgehound" 2>/dev/null | awk '$1 == "pid" {print $3; exit}')"
+job="$(launchctl print "gui/$(id -u)/io.standsure.nudgehound" 2>/dev/null || true)"
+job_pid="$(awk '$1 == "pid" {print $3; exit}' <<<"${job}")"
 for pid in $(pgrep -x NudgeHound || true); do
   if [[ "${pid}" != "${job_pid}" ]]; then
     echo "NudgeHound pid ${pid} was not started by launchd; quit it from its menu first (it holds the port)" >&2
