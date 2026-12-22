@@ -11,6 +11,10 @@ public struct Escalations: Sendable {
         self.ladder = ladder
     }
 
+    public func wiggleDelay(for nudge: Nudge) -> TimeInterval? {
+        self.ladder.wiggleDelay(for: nudge)
+    }
+
     public mutating func left(_ nudge: Nudge, reason: DismissReason) -> ReturnTicket? {
         guard reason == .timedOut, let step = self.ladder.next(after: nudge) else {
             return nil

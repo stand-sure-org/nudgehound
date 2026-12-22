@@ -49,8 +49,18 @@ final class EscalationLadderTests: XCTestCase {
         XCTAssertNotNil(self.ladder.next(after: self.nudge(.low, escalate: true)))
     }
 
-    func testCriticalStaysOutEvenWhenAskedUntilItHasItsOwnStage() {
+    func testCriticalNeverComesBackBecauseItNeverLeaves() {
         XCTAssertNil(self.ladder.next(after: self.nudge(.critical, escalate: true)))
+    }
+
+    func testCriticalWigglesAfterTheFirstDelay() {
+        XCTAssertEqual(self.ladder.wiggleDelay(for: self.nudge(.critical)), 120)
+    }
+
+    func testOnlyCriticalWigglesAndItCanOptOut() {
+        XCTAssertNil(self.ladder.wiggleDelay(for: self.nudge(.high)))
+        XCTAssertNil(self.ladder.wiggleDelay(for: self.nudge(.critical, escalate: false)))
+        XCTAssertNil(EscalationLadder(delays: [], lastStage: .marks).wiggleDelay(for: self.nudge(.critical)))
     }
 
     func testNoDelaysMeansNoEscalation() {

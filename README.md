@@ -129,7 +129,9 @@ in the menu.
   back after 2 minutes, then 5, then 10, then 10 again, each time with a cheekier line above the message. A
   click, **Dismiss dog** or a recall ends it, and so does a fresh nudge with the same `id`. A returning dog
   waits out quiet hours and snoozes unless it is `high`. Returns live in memory, so quitting NudgeHound drops
-  them. `low` doesn't come back unless asked with `"escalate": true`; `critical` already stays until clicked.
+  them. `low` doesn't come back unless asked with `"escalate": true`. `critical` never leaves, so it never comes
+  back; instead, still unclicked after the first delay (2 minutes), it stops knocking and does a cross-legged
+  "really need to go out" shuffle. `"escalate": false` keeps it knocking.
   From the second return the dog goes to the window in front: paw prints walk across it to the dog waiting
   in its bottom corner, then the dog sits on its title bar, and on the last return it lifts a leg and a
   puddle spreads across the bottom of the window over a minute, never past 35% of it. That last dog stays
