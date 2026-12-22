@@ -1,15 +1,13 @@
-# pyxis manifest for NudgeHound (stand-sure-org/pyxis). Install with scripts/install-agent.sh.
-# The menu-bar app is copied to ~/Applications/NudgeHound.app. pyxis wraps a launcher around it in
-# ~/Applications/Cygnus/NudgeHound.app, so Login Items shows "NudgeHound" with the dog icon.
-# The launcher execs the app's own binary, so launchd tracks the real process. Don't use /usr/bin/open.
-# Check the generated plists with `deno task pyxis plist <this file>` from the pyxis checkout.
+# pyxis manifest for NudgeHound (stand-sure-org/pyxis, existing-bundle mode). Install with
+# scripts/install-agent.sh, which copies the Developer ID-signed app to ~/Applications/NudgeHound.app.
+# pyxis doesn't wrap or sign it; it checks the signature, team and bundle id, then points launchd at the
+# app's own binary, so Login Items shows NudgeHound.app itself.
+# Check the generated plist with `deno task pyxis plist <this file>` from the pyxis checkout.
 
 [app]
-id = "io.standsure.nudgehound.agent"
-name = "NudgeHound"
-version = "0.1.0"
-icon = "nudgehound-icon.png"
-arguments = ["~/Applications/NudgeHound.app/Contents/MacOS/NudgeHound"]
+id = "io.standsure.nudgehound"
+bundle = "~/Applications/NudgeHound.app"
+team = "WYDW5YU7D6"
 
 [launchd]
 label = "io.standsure.nudgehound"

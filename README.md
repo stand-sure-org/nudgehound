@@ -56,6 +56,8 @@ expects a pyxis checkout at `~/services/pyxis`; set `PYXIS_DIR` to use another o
 PYXIS_SIGN_ID=<sha1 from security find-identity -v -p codesigning> scripts/install-agent.sh
 ```
 
+pyxis runs in existing-bundle mode: it doesn't wrap or sign the app, it checks that NudgeHound.app is signed
+by team `WYDW5YU7D6` with bundle id `io.standsure.nudgehound`, then points launchd at the app's own binary.
 Login Items then shows **NudgeHound** with the dog icon. The agent (`io.standsure.nudgehound`) starts at
 login and after a crash, but stays quit when you pick **Quit** from the menu. Start it again with
 `launchctl kickstart gui/$(id -u)/io.standsure.nudgehound`. Run the script again after pulling to update; it
@@ -66,7 +68,8 @@ run while one is up. Logs go
 to `~/Library/Logs/NudgeHound/`.
 
 `packaging/nudgehound-icon.png` is the SwiftUI dog itself, rendered with
-`.build/debug/NudgeHound --render-icon packaging/nudgehound-icon.png`.
+`.build/debug/NudgeHound --render-icon packaging/nudgehound-icon.png`. `make-app.sh` turns it into the app's
+`AppIcon.icns`.
 
 ## Send a nudge
 
