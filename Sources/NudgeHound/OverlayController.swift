@@ -5,11 +5,19 @@ import SwiftUI
 @MainActor
 final class OverlayController {
     private var waiting = NudgeQueue()
+    private var escalations: Escalations
+    private let quiet: any QuietPolicy
     private var panel: NSPanel?
     private var showing: Nudge?
     private var generation = 0
 
+    init(escalations: Escalations, quiet: any QuietPolicy) {
+        self.escalations = escalations
+        self.quiet = quiet
+    }
+
     func present(_ nudge: Nudge) {
+        self.escalations.presented(nudge)
         self.waiting.push(nudge)
         if self.panel == nil {
             self.showNext()
@@ -17,13 +25,14 @@ final class OverlayController {
     }
 
     func dismissCurrent() {
-        self.dismiss(self.generation)
+        self.dismiss(self.generation, reason: .menu)
     }
 
     func recall(id: String) {
         self.waiting.remove(id: id)
+        self.escalations.forget(id: id)
         if self.showing?.id == id {
-            self.dismissCurrent()
+            self.dismiss(self.generation, reason: .recalled)
         }
     }
 
@@ -34,7 +43,9 @@ final class OverlayController {
         self.generation += 1
         let shown = self.generation
         let panel = OverlayPanel.make(frame: OverlayPlacement.frame())
-        panel.contentView = NSHostingView(rootView: DogView(nudge: nudge) { [weak self] in self?.dismiss(shown) })
+        panel.contentView = NSHostingView(rootView: DogView(nudge: nudge) { [weak self] in
+            self?.dismiss(shown, reason: .clicked)
+        })
         panel.orderFrontRegardless()
         self.panel = panel
         self.showing = nudge
@@ -46,17 +57,38 @@ final class OverlayController {
     private func scheduleDismiss(_ shown: Int, after seconds: Double) {
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
-            self?.dismiss(shown)
+            self?.dismiss(shown, reason: .timedOut)
         }
     }
 
-    private func dismiss(_ shown: Int) {
-        guard shown == self.generation, let panel = self.panel else {
+    private func dismiss(_ shown: Int, reason: DismissReason) {
+        guard shown == self.generation, let panel = self.panel, let nudge = self.showing else {
             return
         }
         panel.orderOut(nil)
         self.panel = nil
         self.showing = nil
+        if let ticket = self.escalations.left(nudge, reason: reason) {
+            self.scheduleReturn(ticket)
+        }
         self.showNext()
+    }
+
+    private func scheduleReturn(_ ticket: ReturnTicket) {
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(ticket.delay))
+            self?.returnDue(ticket.token)
+        }
+    }
+
+    private func returnDue(_ token: Int) {
+        switch self.escalations.due(token, quiet: self.quiet, at: Date()) {
+        case let .present(nudge):
+            self.present(nudge)
+        case let .wait(ticket):
+            self.scheduleReturn(ticket)
+        case .gone:
+            break
+        }
     }
 }

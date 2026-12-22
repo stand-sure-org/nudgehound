@@ -1,7 +1,8 @@
 # Decision: escalate a nudge that is ignored
 
-**Version:** 1.0 (draft for review)
+**Version:** 1.1 (owner answers)
 **Date:** 2026-12-22
+**Changes:** The three open questions are answered; screen sharing is a feature, not a risk.
 
 ## Use case
 
@@ -39,8 +40,13 @@ Out:
   ignorable ones.
 - Timers pause while quiet hours (or agy's presence signal) say the person isn't here.
 
-## Open for the owner
+## Owner answers (2026-12-22)
 
-1. Default on or off? Proposal: on for `normal`, off for `low`; a request can opt out with `"escalate": false`.
-2. Timings. Proposal: back after 2, 5, then 10 minutes; at most four returns.
-3. Is the puddle in the default ladder, or behind a setting (`"escalation": {"marking": true}`)?
+1. **Default:** on for `normal` and `high`, off for `low`. A request can opt out (or a `low` one opt in) with
+   `"escalate": bool`. `critical` already stays until clicked and gets its own stage (the wiggle) in phase 4.
+2. **Timings:** back after 2, 5, 10, then 10 minutes, four returns in all, one per stage. The delays are a
+   config list (`escalationMinutes`), so they can be tuned without a rebuild.
+3. **Puddle:** in the default ladder. A **Polite mode** menu toggle swaps it for a gentler last stage, but nothing
+   turns Polite mode on automatically. Showing up on a screen share is a benefit: the pitch is that agents can be
+   trusted with everything because the guardrails are built, and a cheeky dog in front of an audience says that
+   (the EOD "you're salaried, go live your life" reminder landed well for the same reason).

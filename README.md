@@ -98,6 +98,7 @@ The request body is JSON:
 | `pose`    | no       | `card`, `gate` or `door`; anything else falls back to the kind's own pose |
 | `id`      | no       | your own name for this nudge, up to 64 characters, so you can recall it later |
 | `link`    | no       | an `http`/`https` URL (plain `http` to any host is allowed), a local `file://` URL or an absolute path, up to 2048 characters; clicking the dog opens it |
+| `escalate` | no      | `true` or `false`: whether the dog comes back if you ignore it. Default: yes for `normal` and `high`, no for `low` |
 
 Unknown fields are ignored, so a client can send `source` or `pose` to an older NudgeHound without
 breaking. `critical` is new, though: an older NudgeHound rejects it with a 422. An older NudgeHound also
@@ -123,6 +124,14 @@ in the menu.
 - **Critical:** the dog jumps about in its corner in bursts of three, like a dog when someone knocks at the
   door, and stays until you click it or pick **Dismiss dog**. Don't resend a critical nudge while it's still up: a
   repeat more than 60 seconds later joins the line and comes straight back after the click.
+
+- **Ignored dogs come back:** a `normal` or `high` dog that leaves on its own because nobody clicked it comes
+  back after 2 minutes, then 5, then 10, then 10 again, each time with a cheekier line above the message. A
+  click, **Dismiss dog** or a recall ends it, and so does a fresh nudge with the same `id`. A returning dog
+  waits out quiet hours and snoozes unless it is `high`. Returns live in memory, so quitting NudgeHound drops
+  them. `low` doesn't come back unless asked with `"escalate": true`; `critical` already stays until clicked.
+  Later versions will make each return act on the window in front (see
+  `.specify/features/ignored-nudge-escalation/`).
 
 ### Recall a dog
 
@@ -184,11 +193,13 @@ Edit `config.json` and restart NudgeHound.
   "port" : 47823,
   "quietHours" : { "end" : "07:00", "start" : "22:00" },
   "token" : "…",
-  "dropFolder" : "~/nudges"
+  "dropFolder" : "~/nudges",
+  "escalationMinutes" : [2, 5, 10, 10]
 }
 ```
 
-Remove `quietHours` to turn them off. `dropFolder` is optional. The overlay ignores Focus and Do Not Disturb,
+Remove `quietHours` to turn them off. `dropFolder` is optional. `escalationMinutes` sets how long an ignored
+dog waits before each return (default `[2, 5, 10, 10]`); `[]` turns returns off. The overlay ignores Focus and Do Not Disturb,
 which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** menu item.
 
 ## Security notes

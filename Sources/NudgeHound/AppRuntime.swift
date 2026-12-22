@@ -28,13 +28,15 @@ final class AppRuntime {
         self.watcher = DropFolderWatcher(scanner: DropFolderScanner(folder: folder, service: service))
     }
 
-    static func start(overlay: OverlayController) throws -> AppRuntime {
+    static func start() throws -> AppRuntime {
         let store = ConfigStore(directory: AppPaths.supportDirectory())
         let config = try store.loadOrCreate()
         let folder = store.dropFolder(for: config)
         try folder.prepare()
         let snooze = Snooze()
-        let service = self.makeService(config: config, snooze: snooze, overlay: overlay)
+        let quiet = QuietSchedule(hours: config.quietHours, snooze: snooze)
+        let overlay = self.makeOverlay(config: config, quiet: quiet)
+        let service = self.makeService(quiet: quiet, overlay: overlay)
         let handler = NudgeHTTPHandler(service: service, gate: TokenGate(token: config.token), port: config.port)
         let listener = try LoopbackListener(port: config.port, handler: handler)
         let runtime = AppRuntime(
@@ -50,10 +52,15 @@ final class AppRuntime {
         return runtime
     }
 
-    private static func makeService(config: NudgeHoundConfig, snooze: Snooze, overlay: OverlayController) -> NudgeService {
+    private static func makeOverlay(config: NudgeHoundConfig, quiet: QuietSchedule) -> OverlayController {
+        let ladder = EscalationLadder(delays: config.escalationDelays, lastStage: .returns)
+        return OverlayController(escalations: Escalations(ladder: ladder), quiet: quiet)
+    }
+
+    private static func makeService(quiet: QuietSchedule, overlay: OverlayController) -> NudgeService {
         NudgeService(
             validator: NudgeValidator(),
-            quiet: QuietSchedule(hours: config.quietHours, snooze: snooze),
+            quiet: quiet,
             repeats: RecentNudges(),
             clock: SystemClock(),
             sink: MainActorSink(overlay: overlay)

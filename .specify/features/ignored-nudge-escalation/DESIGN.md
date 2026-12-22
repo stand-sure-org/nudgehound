@@ -1,60 +1,56 @@
 # Design: ignored-nudge escalation
 
-**Version:** 1.0 (draft for review)
+**Version:** 1.1 (phase 1 built)
 **Date:** 2026-12-22
-**Changes:** First draft. See DECISION.md for scope and the questions still open.
+**Changes:** Matches what phase 1 shipped: a count-based `Escalation` on `Nudge`, `Escalations` holding the
+returns, the app owning the timers. Critical is left out of the ladder until phase 4. Polite mode added.
 
 ## 1. Know why a nudge left
 
-`OverlayController.dismiss(_:)` is the single exit today, for timeout, click, recall and the menu alike. Give it a
-reason, and report it:
+`OverlayController.dismiss(_:reason:)` is the single exit, for timeout, click, recall and the menu alike, and now
+carries why:
 
 ```swift
 public enum DismissReason: Sendable { case clicked, timedOut, recalled, menu }
-
-public protocol NudgeOutcomeObserver: Sendable {          // new, Core
-    func nudgeLeft(_ nudge: Nudge, reason: DismissReason, at date: Date)
-}
 ```
+
+The overlay hands the reason straight to `Escalations.left`; no separate observer was needed.
 
 Only `.timedOut` starts or advances a ladder. `.clicked` and `.recalled` end one. `.menu` (the owner chose
 "Dismiss") ends it too: that is an answer, not neglect.
 
-Critical nudges never time out. For them "ignored" means "still on screen after the first step's delay"; the
-ladder then adds the wiggle rather than bringing the dog back.
+Critical nudges never time out. For them "ignored" will mean "still on screen after the first step's delay"; in
+phase 4 that adds the wiggle rather than bringing the dog back.
 
 ## 2. The ladder (Core, Foundation only, tested on Linux)
 
+As built in phase 1:
+
 ```swift
-public enum EscalationStage: Int, Sendable, Comparable {
-    case none, returns, pawPrints, sitsOnWindow, marks
+public enum EscalationStage: Int, Comparable { case returns = 1, pawPrints, sitsOnWindow, marks }
+public struct Escalation { let count: Int; let stage: EscalationStage; var line: String }  // on Nudge
+public struct EscalationLadder {                 // delays from config.escalationMinutes
+    init(delays: [TimeInterval], lastStage: EscalationStage)
+    func next(after nudge: Nudge) -> EscalationStep?
 }
-
-public struct EscalationLadder: Sendable {
-    public init(delays: [TimeInterval], lastStage: EscalationStage)
-    public func next(after stage: EscalationStage, for urgency: Urgency) -> (EscalationStage, TimeInterval)?
-}
-
-public final class Escalator: NudgeOutcomeObserver {     // owns timers through an injected scheduler
-    init(ladder: EscalationLadder, quiet: QuietPolicy, clock: NudgeClock,
-         scheduler: EscalationScheduler, sink: EscalatingSink)
-}
-
-public protocol EscalatingSink: NudgeSink {
-    func present(_ nudge: Nudge, stage: EscalationStage)
+public struct Escalations {                      // the returns waiting to happen
+    mutating func left(_ nudge: Nudge, reason: DismissReason) -> ReturnTicket?
+    mutating func due(_ token: Int, quiet: any QuietPolicy, at: Date) -> ReturnDue  // present / wait / gone
+    mutating func presented(_ nudge: Nudge)       // a fresh nudge with the same id replaces a waiting return
+    mutating func forget(id: String)              // recall
 }
 ```
 
-- `next` caps high and critical at `sitsOnWindow` (no puddle) and returns `nil` for `low` or an opted-out request.
-- The `Escalator` keeps, per nudge id (or a generated key when the nudge has no id), the stage reached and the
-  due time. A timed-out nudge is re-presented through the sink at the next stage when its delay passes.
-- Re-presenting skips `RepeatPolicy`: it is the same nudge coming back, not a new request.
-- If `QuietPolicy.isQuiet` is true when a step comes due, the step waits until it isn't. agy's presence-based
-  policy plugs in here unchanged.
-- `EscalationScheduler` is a protocol with a fake in tests, so the whole ladder is tested with a fake clock: timed
-  out three times reaches `sitsOnWindow`; clicked at stage 2 ends; recalled mid-wait never comes back; quiet hours
-  delay a step; high stops before `marks`.
-- An approval test records a full ladder run as text (stage, time, reason), matching the existing approval tests.
+- The return count drives the stage: return 1 is `returns`, 2 `pawPrints`, 3 `sitsOnWindow`, 4 `marks`, capped by
+  `lastStage` (the highest stage the app can draw yet; `.returns` in phase 1) and by urgency (`high` stops at
+  `sitsOnWindow`). So in phase 1 the dog comes back four times, each with a cheekier `line`, and later phases
+  only raise `lastStage`.
+- `low` and opted-out nudges don't escalate; `critical` doesn't either until phase 4 gives it the wiggle.
+- `OverlayController` owns the timers (`Task.sleep`) and calls `Escalations`; everything it decides is in Core and
+  tested with `FixedQuiet`.
+- A returning nudge goes straight to the overlay, so `RepeatPolicy` never sees it.
+- If `QuietPolicy.isQuiet` is true when a return comes due (and the nudge isn't `high`), it waits
+  `Escalations.quietRecheck` (60 s) and asks again. agy's presence-based policy plugs in here unchanged.
 
 New request field: `"escalate": Bool?` in `NudgeRequest`; absent means the urgency's default.
 
@@ -89,6 +85,8 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 
 - Every panel except the dog's sets `ignoresMouseEvents = true`. Nothing ever takes clicks or keys away from the
   owner's window, so no stage can block work.
+- **Polite mode** (phase 3): a paw-menu toggle that swaps `marks` for the dog lying down across the window's
+  bottom edge. Off by default and never switched on automatically.
 - Acknowledging is clicking the dog, or "Acknowledge" in the paw menu (useful when the dog is behind something).
   No global key monitor: that would need Accessibility permission.
 - The window is re-sampled every second while a stage is up. If it moves, the overlay follows; if it closes, the
@@ -99,9 +97,9 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 
 | Phase | Work | Points |
 |---|---|---|
-| 1 | `DismissReason`, outcome observer, `Escalator` and ladder in Core with tests; `returns` stage | 3 |
+| 1 | `DismissReason`, `Escalations` and ladder in Core with tests; `returns` stage (done) | 3 |
 | 2 | `FrontWindowLocator` and geometry; `pawPrints` and `sitsOnWindow` | 5 |
-| 3 | `marks` (puddle panel, growth, cap, fade) | 5 |
+| 3 | `marks` (puddle panel, growth, cap, fade) and Polite mode | 5 |
 | 4 | Critical wiggle | 3 |
 
 Each phase is its own PR and is useful on its own.
@@ -109,7 +107,7 @@ Each phase is its own PR and is useful on its own.
 ## 6. Coordination
 
 - agy (quiet hours / presence): the ladder only calls `QuietPolicy.isQuiet`. When agy's policy lands, the
-  `Escalator` is built with it; nothing else changes.
+  overlay is given it in place of `QuietSchedule`; nothing else changes.
 - phlegyas recalls approval nudges by id; recall already ends the ladder.
 - ClarusRelay's `nudgehound` channel sends `normal` only if its urgency map says so (it maps `info` to `low`), so
   most `notify` traffic won't escalate unless the owner changes that map.

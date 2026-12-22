@@ -29,7 +29,8 @@ public struct NudgeValidator: NudgeValidating {
             caller: caller,
             pose: pose,
             id: id,
-            link: link
+            link: link,
+            escalate: request.escalate
         )
         return .success(nudge)
     }

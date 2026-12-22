@@ -14,6 +14,7 @@ struct DogView: View {
         VStack(alignment: .trailing, spacing: 6) {
             SpeechBubble(
                 text: self.nudge.message,
+                nag: self.nudge.escalation?.line,
                 symbol: self.pose.symbol,
                 caller: self.nudge.caller,
                 linkLabel: self.nudge.link?.label
