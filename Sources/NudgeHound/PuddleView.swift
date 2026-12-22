@@ -18,9 +18,9 @@ struct PuddleView: View {
     private func puddle(in size: CGSize) -> some View {
         let puddle = PuddleGrowth.size(in: size, progress: self.progress)
         return ZStack {
-            self.blob(puddle, width: 1, height: 1, x: 0, y: 0)
-            self.blob(puddle, width: 0.45, height: 0.7, x: -0.38, y: -0.12)
-            self.blob(puddle, width: 0.35, height: 0.55, x: 0.36, y: 0.1)
+            ForEach(PuddleGrowth.lobes.indices, id: \.self) { index in
+                self.blob(puddle, PuddleGrowth.lobes[index])
+            }
         }
         .foregroundStyle(Self.tint)
         .compositingGroup()
@@ -28,10 +28,10 @@ struct PuddleView: View {
         .position(x: self.centerX(puddle.width, in: size.width), y: size.height - puddle.height / 2 - 8)
     }
 
-    private func blob(_ puddle: CGSize, width: CGFloat, height: CGFloat, x: CGFloat, y: CGFloat) -> some View {
+    private func blob(_ puddle: CGSize, _ lobe: PuddleLobe) -> some View {
         Ellipse()
-            .frame(width: puddle.width * width, height: puddle.height * height)
-            .offset(x: puddle.width * x, y: puddle.height * y)
+            .frame(width: puddle.width * lobe.width, height: puddle.height * lobe.height)
+            .offset(x: puddle.width * lobe.x, y: puddle.height * lobe.y)
     }
 
     private func centerX(_ width: CGFloat, in available: CGFloat) -> CGFloat {

@@ -81,6 +81,15 @@ final class StagePlacementTests: XCTestCase {
         XCTAssertLessThanOrEqual(PuddleGrowth.area(of: size), PuddleGrowth.cap * 500 * 900 + 1)
     }
 
+    func testPuddleLobesStayInsideThePuddlesBox() {
+        let box = CGRect(x: -0.5, y: -0.5, width: 1, height: 1)
+
+        XCTAssertFalse(PuddleGrowth.lobes.isEmpty)
+        for lobe in PuddleGrowth.lobes {
+            XCTAssertTrue(box.contains(lobe.unitFrame), "\(lobe)")
+        }
+    }
+
     func testPuddleProgressIsClamped() {
         let window = CGSize(width: 1200, height: 800)
 

@@ -7,6 +7,11 @@ public enum PuddleGrowth {
     public static let cap: CGFloat = 0.35
     public static let aspect: CGFloat = 2.4
     public static let maxHeightShare: CGFloat = 0.8
+    public static let lobes = [
+        PuddleLobe(width: 1, height: 1, x: 0, y: 0),
+        PuddleLobe(width: 0.45, height: 0.7, x: -0.275, y: -0.12),
+        PuddleLobe(width: 0.35, height: 0.55, x: 0.325, y: 0.1),
+    ]
 
     public static func size(in window: CGSize, progress: Double) -> CGSize {
         let share = CGFloat(min(max(progress, 0), 1))
