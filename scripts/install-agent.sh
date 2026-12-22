@@ -23,8 +23,15 @@ fi
 
 "${root}/scripts/make-app.sh"
 mkdir -p "${HOME}/Applications" "${HOME}/Library/Logs/NudgeHound"
-rm -rf "${target:?}"
-ditto "${root}/build/NudgeHound.app" "${target}"
+staged="${target}.new"
+previous="${target}.old"
+rm -rf "${staged:?}" "${previous:?}"
+ditto "${root}/build/NudgeHound.app" "${staged}"
+if [[ -e "${target}" ]]; then
+  mv "${target}" "${previous}"
+fi
+mv "${staged}" "${target}"
+rm -rf "${previous:?}"
 cd "${pyxis_dir}"
 deno task pyxis install "${manifest}" --sign "${PYXIS_SIGN_ID}"
 echo "Installed: launchd label io.standsure.nudgehound runs ${target}"
