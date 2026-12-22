@@ -6,12 +6,23 @@ import Foundation
 public enum StagePlacement {
     public static let inset: CGFloat = 16
     public static let titleBarDrop: CGFloat = 30
+    public static let stackedSize = CGSize(width: 380, height: 360)
+    public static let besideSize = CGSize(width: 560, height: 200)
 
-    public static func dogFrame(stage: EscalationStage?, window: CGRect?, dogSize: CGSize, visible: CGRect) -> CGRect? {
-        guard let stage, let window, let origin = self.origin(stage, window: window, dogSize: dogSize) else {
+    public static func bubbleBeside(_ stage: EscalationStage?) -> Bool {
+        stage == .sitsOnWindow
+    }
+
+    public static func dogSize(for stage: EscalationStage?) -> CGSize {
+        self.bubbleBeside(stage) ? self.besideSize : self.stackedSize
+    }
+
+    public static func dogFrame(stage: EscalationStage?, window: CGRect?, visible: CGRect?) -> CGRect? {
+        let size = self.dogSize(for: stage)
+        guard let stage, let window, let visible, let origin = self.origin(stage, window: window, dogSize: size) else {
             return nil
         }
-        return self.clamp(CGRect(origin: origin, size: dogSize), into: visible)
+        return self.clamp(CGRect(origin: origin, size: size), into: visible)
     }
 
     private static func origin(_ stage: EscalationStage, window: CGRect, dogSize: CGSize) -> CGPoint? {
