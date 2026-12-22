@@ -134,7 +134,8 @@ in the menu.
   in its bottom corner, then the dog sits on its title bar, and on the last return it lifts a leg and a
   puddle spreads across the bottom of the window over a minute, never past 35% of it. That last dog stays
   until you click it; the puddle fades when you do. `high` dogs stop at sitting on the title bar, and so does
-  everyone with **Polite mode (no puddle)** ticked in the paw menu. The prints never take clicks, and NudgeHound
+  everyone with **Polite mode (no puddle)** ticked in the paw menu (it applies from the next dog; one already
+  on screen keeps its stage). The prints never take clicks, and NudgeHound
   reads only window positions, never titles or contents, so it needs no extra permission. With no suitable
   window in front, the dog stays in its corner. See
   `.specify/features/ignored-nudge-escalation/`.

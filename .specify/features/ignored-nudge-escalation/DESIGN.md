@@ -93,7 +93,7 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 - Every panel except the dog's sets `ignoresMouseEvents = true`. Nothing ever takes clicks or keys away from the
   owner's window, so no stage can block work.
 - **Polite mode** (phase 3, built): a paw-menu toggle, remembered across restarts, that renders `marks` as
-  `sitsOnWindow` (`EscalationStage.rendered(polite:)`). Off by default and never switched on automatically. A
+  `sitsOnWindow` (`EscalationStage.rendered(polite:)`). Off by default and never switched on automatically. It applies from the next dog: a dog already on screen keeps its stage. A
   lying-down pose would be a nicer gentle stage; sitting is what shipped.
 - The `marks` dog stays until clicked (`EscalationStage.displaySeconds(otherwise:)`), as the owner first asked:
   "slowly cover ... until acknowledged". The puddle grows over 60 s and fades out over half a second on dismiss.

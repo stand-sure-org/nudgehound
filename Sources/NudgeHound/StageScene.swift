@@ -56,8 +56,11 @@ final class StageScene {
     }
 
     private func placeCover(_ window: NSRect?) {
-        guard let window, let panel = self.coverPanel ?? self.makeCoverPanel() else {
-            self.close()
+        guard let window else {
+            self.coverPanel?.orderOut(nil)
+            return
+        }
+        guard let panel = self.coverPanel ?? self.makeCoverPanel() else {
             return
         }
         panel.setFrame(window, display: true)
