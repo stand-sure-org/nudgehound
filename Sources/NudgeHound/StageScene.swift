@@ -46,9 +46,9 @@ final class StageScene {
     }
 
     private func dogFrame(_ window: NSRect?) -> NSRect {
-        let visible = window.flatMap(self.visibleFrame) ?? .zero
-        let staged = StagePlacement.dogFrame(stage: self.stage, window: window, dogSize: OverlayPlacement.size(for: self.stage), visible: visible)
-        return staged ?? OverlayPlacement.frame()
+        let visible = window.flatMap(self.visibleFrame)
+        let staged = StagePlacement.dogFrame(stage: self.stage, window: window, visible: visible)
+        return staged ?? OverlayPlacement.frame(for: self.stage)
     }
 
     private func visibleFrame(containing window: NSRect) -> NSRect? {
@@ -56,32 +56,31 @@ final class StageScene {
     }
 
     private func placeCover(_ window: NSRect?) {
-        guard let window, let content = self.cover(size: window.size) else {
+        guard let window, let panel = self.coverPanel ?? self.makeCoverPanel() else {
             self.close()
             return
         }
-        if self.coverPanel?.frame.size != window.size {
-            self.coverPanel?.orderOut(nil)
-            self.coverPanel = self.makeCoverPanel(content)
-        }
-        self.coverPanel?.setFrame(window, display: true)
-        self.coverPanel?.orderFrontRegardless()
+        panel.setFrame(window, display: true)
+        panel.orderFrontRegardless()
         self.dogPanel.orderFrontRegardless()
     }
 
-    private func cover(size: CGSize) -> AnyView? {
-        let reserved = OverlayPlacement.size.width
+    private func cover() -> AnyView? {
         switch self.stage {
-        case .pawPrints: return AnyView(PawPrintsView(size: size, reserved: reserved))
-        case .marks: return AnyView(PuddleView(size: size, dogWidth: reserved))
+        case .pawPrints: return AnyView(PawPrintsView())
+        case .marks: return AnyView(PuddleView())
         default: return nil
         }
     }
 
-    private func makeCoverPanel(_ content: AnyView) -> NSPanel {
+    private func makeCoverPanel() -> NSPanel? {
+        guard let content = self.cover() else {
+            return nil
+        }
         let panel = OverlayPanel.make(frame: .zero)
         panel.ignoresMouseEvents = true
         panel.contentView = FixedHostingView.make(content)
+        self.coverPanel = panel
         return panel
     }
 }
