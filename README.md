@@ -99,9 +99,10 @@ Replies: `202 {"status":"shown"}`, `202 {"status":"quiet"}` during quiet hours o
 in the menu.
 
 - **Quiet hours:** `high` and `critical` get through. Anything else is dropped, not saved for later.
-- **Repeats:** the same kind, message and urgency within 60 seconds of one that was shown answers
-  `duplicate` and the dog doesn't come again. `source` and `pose` don't count, so several callers sending the
-  same text bring one dog. Menu tries are never repeats.
+- **Repeats:** the same kind, message, urgency and `id` within 60 seconds of one that was shown answers
+  `duplicate` and the dog doesn't come again. `source`, `pose` and `link` don't count, so several callers
+  sending the same text bring one dog. Give each distinct thing its own `id` and same-text nudges each get a
+  dog, while a resend with the same `id` is still a repeat. Menu tries are never repeats.
 - **Waiting line:** nudges wait their turn, most urgent first. At most 8 wait; past that the least urgent,
   newest one is dropped. So `shown` means "accepted into the line": while a critical dog waits for a click, a
   low nudge answered `shown` may never appear, and a resend inside 60 seconds still answers `duplicate`.

@@ -74,6 +74,32 @@ final class NudgeServiceTests: XCTestCase {
         XCTAssertEqual(sink.presented.map(\.link?.url.absoluteString), ["https://example.com/a"])
     }
 
+    func testSameTextWithAnotherIdIsNotADuplicate() {
+        let sink = RecordingSink()
+        let service = TestServices.make(sink: sink)
+
+        _ = service.submit(NudgeRequest(kind: "attention", id: "ask-1"), source: .http)
+        let outcome = service.submit(NudgeRequest(kind: "attention", id: "ask-2"), source: .http)
+
+        guard case .shown = outcome else {
+            return XCTFail("expected shown, got \(outcome)")
+        }
+        XCTAssertEqual(sink.presented.map(\.id), ["ask-1", "ask-2"])
+    }
+
+    func testResendWithTheSameIdIsADuplicate() {
+        let sink = RecordingSink()
+        let service = TestServices.make(sink: sink)
+
+        _ = service.submit(NudgeRequest(kind: "attention", source: "supervisor", id: "req-7"), source: .http)
+        let outcome = service.submit(NudgeRequest(kind: "attention", source: "escalation", id: "req-7"), source: .http)
+
+        guard case .duplicate = outcome else {
+            return XCTFail("expected duplicate, got \(outcome)")
+        }
+        XCTAssertEqual(sink.presented.count, 1)
+    }
+
     func testQuietNudgeDoesNotCountAsSeen() {
         let sink = RecordingSink()
         let repeats = RecentNudges(window: 60)
