@@ -1,9 +1,10 @@
 # Design: ignored-nudge escalation
 
-**Version:** 1.1 (phase 1 built)
+**Version:** 1.2 (phase 2 built)
 **Date:** 2026-12-22
-**Changes:** Matches what phase 1 shipped: a count-based `Escalation` on `Nudge`, `Escalations` holding the
-returns, the app owning the timers. Critical is left out of the ladder until phase 4. Polite mode added.
+**Changes:** Phase 2 shipped: window picking, the coordinate flip, stage placement and the paw trail are pure Core
+functions; the app follows whatever window is in front. The sitting stage puts the bubble beside the dog. Found
+and fixed: NSHostingView was resizing every dog panel. (1.1: phase 1, owner answers.)
 
 ## 1. Know why a nudge left
 
@@ -60,7 +61,12 @@ New request field: `"escalate": Bool?` in `NudgeRequest`; absent means the urgen
 @MainActor enum FrontWindowLocator {
     static func frame() -> NSRect?   // in AppKit screen coordinates
 }
+// Core, pure and tested: FrontWindowPicker.pick, ScreenGeometry.appKitRect(fromCG:primaryHeight:),
+// StagePlacement.dogFrame(stage:window:dogSize:visible:), PawTrail.steps(across:stopBefore:spacing:)
 ```
+
+Built this way in phase 2. Core imports CoreGraphics only where it exists (`#if canImport`), for `CGRect`'s
+geometry on macOS; Linux Foundation has it built in.
 
 - `CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)`, filter to
   `kCGWindowLayer == 0` and `kCGWindowOwnerPID == NSWorkspace.shared.frontmostApplication?.processIdentifier`,
@@ -89,8 +95,14 @@ All are drawn in SwiftUI shapes, original art, like the dog.
   bottom edge. Off by default and never switched on automatically.
 - Acknowledging is clicking the dog, or "Acknowledge" in the paw menu (useful when the dog is behind something).
   No global key monitor: that would need Accessibility permission.
-- The window is re-sampled every second while a stage is up. If it moves, the overlay follows; if it closes, the
-  overlay fades and the dog goes back to the corner.
+- The window is re-sampled every second while a stage is up. If it moves, the overlay follows; if another app
+  comes to the front, the dog follows that window instead (it is after *you*, not the window); with no window it
+  goes back to the corner.
+- The sitting stage lays the bubble beside the dog (a 560×200 panel) rather than above it, because a window near
+  the top of the screen leaves no room above its title bar for a stacked bubble.
+- Every overlay uses `FixedHostingView`: by default `NSHostingView` grows its window to the content's ideal
+  height while keeping the top edge, which had been pushing every dog (even the corner one) about 90 pt lower
+  than placed.
 - Reduce Motion: no growing or walking; the stage appears in its final state.
 
 ## 5. Phasing (complexity points)
@@ -98,7 +110,7 @@ All are drawn in SwiftUI shapes, original art, like the dog.
 | Phase | Work | Points |
 |---|---|---|
 | 1 | `DismissReason`, `Escalations` and ladder in Core with tests; `returns` stage (done) | 3 |
-| 2 | `FrontWindowLocator` and geometry; `pawPrints` and `sitsOnWindow` | 5 |
+| 2 | `FrontWindowLocator` and geometry; `pawPrints` and `sitsOnWindow` (done) | 5 |
 | 3 | `marks` (puddle panel, growth, cap, fade) and Polite mode | 5 |
 | 4 | Critical wiggle | 3 |
 

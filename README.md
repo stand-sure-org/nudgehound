@@ -130,8 +130,11 @@ in the menu.
   click, **Dismiss dog** or a recall ends it, and so does a fresh nudge with the same `id`. A returning dog
   waits out quiet hours and snoozes unless it is `high`. Returns live in memory, so quitting NudgeHound drops
   them. `low` doesn't come back unless asked with `"escalate": true`; `critical` already stays until clicked.
-  Later versions will make each return act on the window in front (see
-  `.specify/features/ignored-nudge-escalation/`).
+  From the second return the dog goes to the window in front: paw prints walk across it to the dog waiting
+  in its bottom corner, then the dog sits on its title bar. The prints never take clicks, and NudgeHound
+  reads only window positions, never titles or contents, so it needs no extra permission. With no suitable
+  window in front, the dog stays in its corner. See
+  `.specify/features/ignored-nudge-escalation/`.
 
 ### Recall a dog
 

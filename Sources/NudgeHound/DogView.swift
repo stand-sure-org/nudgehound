@@ -11,7 +11,7 @@ struct DogView: View {
     @State private var shuffle: CGFloat = 0
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 6) {
+        self.layout {
             SpeechBubble(
                 text: self.nudge.message,
                 nag: self.nudge.escalation?.line,
@@ -30,6 +30,12 @@ struct DogView: View {
         .onTapGesture { self.clicked() }
         .onAppear { self.arrive() }
         .task { await self.knockWhileShown() }
+    }
+
+    private var layout: AnyLayout {
+        StagePlacement.bubbleBeside(self.nudge.escalation?.stage)
+            ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
+            : AnyLayout(VStackLayout(alignment: .trailing, spacing: 6))
     }
 
     private var pose: DogPose {
