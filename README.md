@@ -56,7 +56,9 @@ PYXIS_SIGN_ID=<sha1 from security find-identity -v -p codesigning> scripts/insta
 Login Items then shows **NudgeHound** with the dog icon. The agent (`io.standsure.nudgehound`) starts at
 login and after a crash, but stays quit when you pick **Quit** from the menu. Start it again with
 `launchctl kickstart gui/$(id -u)/io.standsure.nudgehound`. Run the script again after pulling to update. Once
-launchd owns NudgeHound, don't also open `build/NudgeHound.app`: the second copy can't get the port. Logs go
+launchd owns NudgeHound, start it only with `kickstart`, not by opening `build/NudgeHound.app` or
+`~/Applications/NudgeHound.app`: a copy launchd didn't start holds the port, and the install script refuses to
+run while one is up. Logs go
 to `~/Library/Logs/NudgeHound/`.
 
 `packaging/nudgehound-icon.png` is the SwiftUI dog itself, rendered with

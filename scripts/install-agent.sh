@@ -16,10 +16,13 @@ if [[ ! -d "${pyxis_dir}" ]]; then
   echo "pyxis not found at ${pyxis_dir} (set PYXIS_DIR)" >&2
   exit 1
 fi
-if pgrep -f "${root}/build/NudgeHound.app/" >/dev/null; then
-  echo "A NudgeHound started from build/ is running; quit it from its menu first (it holds the port)" >&2
-  exit 1
-fi
+job_pid="$(launchctl print "gui/$(id -u)/io.standsure.nudgehound" 2>/dev/null | awk '$1 == "pid" {print $3; exit}')"
+for pid in $(pgrep -x NudgeHound || true); do
+  if [[ "${pid}" != "${job_pid}" ]]; then
+    echo "NudgeHound pid ${pid} was not started by launchd; quit it from its menu first (it holds the port)" >&2
+    exit 1
+  fi
+done
 
 "${root}/scripts/make-app.sh"
 mkdir -p "${HOME}/Applications" "${HOME}/Library/Logs/NudgeHound"
