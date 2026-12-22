@@ -36,7 +36,8 @@ swift run NudgeHound
 ```
 
 A paw print appears in the menu bar. Open it and pick **Try: Eat** to see the dog. The menu also tries each
-pose and the knock.
+pose and the knock. With a menu-bar manager such as Hidden Bar, ⌘-drag the paw to where you want it once;
+macOS remembers the spot across restarts.
 
 To get a double-clickable app instead, run `scripts/make-app.sh` and open `build/NudgeHound.app`.
 It is ad-hoc signed only, so it will run on your Mac but not on anyone else's until it is signed with a
@@ -55,7 +56,9 @@ PYXIS_SIGN_ID=<sha1 from security find-identity -v -p codesigning> scripts/insta
 Login Items then shows **NudgeHound** with the dog icon. The agent (`io.standsure.nudgehound`) starts at
 login and after a crash, but stays quit when you pick **Quit** from the menu. Start it again with
 `launchctl kickstart gui/$(id -u)/io.standsure.nudgehound`. Run the script again after pulling to update. Once
-launchd owns NudgeHound, don't also open `build/NudgeHound.app`: the second copy can't get the port. Logs go
+launchd owns NudgeHound, start it only with `kickstart`, not by opening `build/NudgeHound.app` or
+`~/Applications/NudgeHound.app`: a copy launchd didn't start holds the port, and the install script refuses to
+run while one is up. Logs go
 to `~/Library/Logs/NudgeHound/`.
 
 `packaging/nudgehound-icon.png` is the SwiftUI dog itself, rendered with
