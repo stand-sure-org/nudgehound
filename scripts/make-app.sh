@@ -16,6 +16,7 @@ make_icon() {
     sips -z $((size * 2)) $((size * 2)) "${root}/packaging/nudgehound-icon.png" --out "${iconset}/icon_${size}x${size}@2x.png" >/dev/null
   done
   iconutil -c icns "${iconset}" -o "${app}/Contents/Resources/AppIcon.icns"
+  rm -r "$(dirname "${iconset}")"
 }
 
 swift build --package-path "${root}" -c release --product NudgeHound

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds NudgeHound, copies it to ~/Applications and installs its launchd agent with pyxis.
 # Usage: PYXIS_SIGN_ID=<sha1> scripts/install-agent.sh   (security find-identity -v -p codesigning)
-# The same Developer ID identity signs NudgeHound.app (via make-app.sh) and pyxis's launcher wrapper.
+# The Developer ID identity signs NudgeHound.app (via make-app.sh); pyxis only verifies it (existing-bundle mode).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
