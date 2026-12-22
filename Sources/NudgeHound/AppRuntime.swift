@@ -53,7 +53,7 @@ final class AppRuntime {
     }
 
     private static func makeOverlay(config: NudgeHoundConfig, quiet: QuietSchedule) -> OverlayController {
-        let ladder = EscalationLadder(delays: config.escalationDelays, lastStage: .returns)
+        let ladder = EscalationLadder(delays: config.escalationDelays, lastStage: .sitsOnWindow)
         return OverlayController(escalations: Escalations(ladder: ladder), quiet: quiet)
     }
 

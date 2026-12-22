@@ -1,8 +1,18 @@
 import AppKit
+import NudgeHoundCore
 
 @MainActor
 enum OverlayPlacement {
-    static let size = NSSize(width: 380, height: 260)
+    static let size = NSSize(width: 380, height: 360)
+    static let besideSize = NSSize(width: 560, height: 200)
+
+    static func bubbleBeside(_ stage: EscalationStage?) -> Bool {
+        stage == .sitsOnWindow
+    }
+
+    static func size(for stage: EscalationStage?) -> NSSize {
+        self.bubbleBeside(stage) ? self.besideSize : self.size
+    }
     private static let margin: CGFloat = 24
 
     static func frame() -> NSRect {

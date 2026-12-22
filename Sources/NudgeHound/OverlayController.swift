@@ -9,6 +9,7 @@ final class OverlayController {
     private let quiet: any QuietPolicy
     private var panel: NSPanel?
     private var showing: Nudge?
+    private var scene: StageScene?
     private var generation = 0
 
     init(escalations: Escalations, quiet: any QuietPolicy) {
@@ -43,14 +44,32 @@ final class OverlayController {
         self.generation += 1
         let shown = self.generation
         let panel = OverlayPanel.make(frame: OverlayPlacement.frame())
-        panel.contentView = NSHostingView(rootView: DogView(nudge: nudge) { [weak self] in
+        panel.contentView = FixedHostingView.make(DogView(nudge: nudge) { [weak self] in
             self?.dismiss(shown, reason: .clicked)
         })
+        let scene = StageScene(stage: nudge.escalation?.stage, dogPanel: panel)
+        scene.place()
         panel.orderFrontRegardless()
         self.panel = panel
         self.showing = nudge
+        self.scene = scene
+        if scene.followsWindow {
+            self.follow(shown)
+        }
         if let seconds = nudge.urgency.displaySeconds {
             self.scheduleDismiss(shown, after: seconds)
+        }
+    }
+
+    private func follow(_ shown: Int) {
+        Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, shown == self.generation, let scene = self.scene else {
+                    return
+                }
+                scene.place()
+            }
         }
     }
 
@@ -66,8 +85,10 @@ final class OverlayController {
             return
         }
         panel.orderOut(nil)
+        self.scene?.close()
         self.panel = nil
         self.showing = nil
+        self.scene = nil
         if let ticket = self.escalations.left(nudge, reason: reason) {
             self.scheduleReturn(ticket)
         }
