@@ -46,6 +46,57 @@ final class StagePlacementTests: XCTestCase {
         XCTAssertEqual(frame.size, StagePlacement.besideSize)
     }
 
+    func testMarkingStandsTheDogAtTheWindowsBottomEdge() throws {
+        let frame = try XCTUnwrap(self.place(.marks))
+
+        XCTAssertEqual(frame.minY, self.window.minY + StagePlacement.inset)
+    }
+
+    func testPoliteModeTurnsMarkingIntoSitting() {
+        XCTAssertEqual(EscalationStage.marks.rendered(polite: true), .sitsOnWindow)
+        XCTAssertEqual(EscalationStage.marks.rendered(polite: false), .marks)
+        XCTAssertEqual(EscalationStage.pawPrints.rendered(polite: true), .pawPrints)
+    }
+
+    func testMarkingStaysUntilClickedAndOtherStagesKeepTheirTime() {
+        XCTAssertNil(EscalationStage.marks.displaySeconds(otherwise: 10))
+        XCTAssertEqual(EscalationStage.sitsOnWindow.displaySeconds(otherwise: 10), 10)
+        XCTAssertNil(EscalationStage.returns.displaySeconds(otherwise: nil))
+    }
+
+    func testPuddleStartsEmptyAndGrowsToItsCap() {
+        let window = CGSize(width: 1200, height: 800)
+        let sizes = stride(from: 0.0, through: 1.0, by: 0.25).map { PuddleGrowth.size(in: window, progress: $0) }
+
+        XCTAssertEqual(sizes.first, .zero)
+        XCTAssertEqual(sizes.map(\.width), sizes.map(\.width).sorted())
+        let full = PuddleGrowth.area(of: sizes.last ?? .zero)
+        XCTAssertEqual(full, PuddleGrowth.cap * 1200 * 800, accuracy: 1)
+    }
+
+    func testPuddleNeverOutgrowsANarrowWindow() {
+        let size = PuddleGrowth.size(in: CGSize(width: 500, height: 900), progress: 1)
+
+        XCTAssertLessThanOrEqual(size.width, 500)
+        XCTAssertLessThanOrEqual(PuddleGrowth.area(of: size), PuddleGrowth.cap * 500 * 900 + 1)
+    }
+
+    func testPuddleLobesStayInsideThePuddlesBox() {
+        let box = CGRect(x: -0.5, y: -0.5, width: 1, height: 1)
+
+        XCTAssertFalse(PuddleGrowth.lobes.isEmpty)
+        for lobe in PuddleGrowth.lobes {
+            XCTAssertTrue(box.contains(lobe.unitFrame), "\(lobe)")
+        }
+    }
+
+    func testPuddleProgressIsClamped() {
+        let window = CGSize(width: 1200, height: 800)
+
+        XCTAssertEqual(PuddleGrowth.size(in: window, progress: 2), PuddleGrowth.size(in: window, progress: 1))
+        XCTAssertEqual(PuddleGrowth.size(in: window, progress: -1), .zero)
+    }
+
     func testTheDogStaysOnScreenWhenTheWindowIsAtTheTop() throws {
         let high = CGRect(x: 400, y: 615, width: 1200, height: 800)
         let frame = try XCTUnwrap(StagePlacement.dogFrame(stage: .sitsOnWindow, window: high, visible: self.visible))

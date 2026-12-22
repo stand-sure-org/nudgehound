@@ -6,7 +6,7 @@ import SwiftUI
 final class StageScene {
     private let stage: EscalationStage?
     private let dogPanel: NSPanel
-    private var printsPanel: NSPanel?
+    private var coverPanel: NSPanel?
     private var window: NSRect?
     private var placed = false
 
@@ -27,12 +27,22 @@ final class StageScene {
         self.placed = true
         self.window = window
         self.dogPanel.setFrame(self.dogFrame(window), display: true)
-        self.placePrints(window)
+        self.placeCover(window)
     }
 
     func close() {
-        self.printsPanel?.orderOut(nil)
-        self.printsPanel = nil
+        guard let panel = self.coverPanel else {
+            return
+        }
+        self.coverPanel = nil
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.5
+            panel.animator().alphaValue = 0
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(550))
+            panel.orderOut(nil)
+        }
     }
 
     private func dogFrame(_ window: NSRect?) -> NSRect {
@@ -45,22 +55,35 @@ final class StageScene {
         NSScreen.screens.first { $0.frame.intersects(window) }?.visibleFrame
     }
 
-    private func placePrints(_ window: NSRect?) {
-        guard self.stage == .pawPrints, let window else {
-            self.close()
+    private func placeCover(_ window: NSRect?) {
+        guard let window else {
+            self.coverPanel?.orderOut(nil)
             return
         }
-        let panel = self.printsPanel ?? self.makePrintsPanel()
+        guard let panel = self.coverPanel ?? self.makeCoverPanel() else {
+            return
+        }
         panel.setFrame(window, display: true)
         panel.orderFrontRegardless()
         self.dogPanel.orderFrontRegardless()
     }
 
-    private func makePrintsPanel() -> NSPanel {
+    private func cover() -> AnyView? {
+        switch self.stage {
+        case .pawPrints: return AnyView(PawPrintsView())
+        case .marks: return AnyView(PuddleView())
+        default: return nil
+        }
+    }
+
+    private func makeCoverPanel() -> NSPanel? {
+        guard let content = self.cover() else {
+            return nil
+        }
         let panel = OverlayPanel.make(frame: .zero)
         panel.ignoresMouseEvents = true
-        panel.contentView = FixedHostingView.make(PawPrintsView())
-        self.printsPanel = panel
+        panel.contentView = FixedHostingView.make(content)
+        self.coverPanel = panel
         return panel
     }
 }

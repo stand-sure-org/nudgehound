@@ -29,8 +29,8 @@ public enum StagePlacement {
         let x = window.maxX - self.inset - dogSize.width
         switch stage {
         case .returns: return nil
-        case .pawPrints: return CGPoint(x: x, y: window.minY + self.inset)
-        case .sitsOnWindow, .marks: return CGPoint(x: x, y: window.maxY - self.titleBarDrop)
+        case .pawPrints, .marks: return CGPoint(x: x, y: window.minY + self.inset)
+        case .sitsOnWindow: return CGPoint(x: x, y: window.maxY - self.titleBarDrop)
         }
     }
 

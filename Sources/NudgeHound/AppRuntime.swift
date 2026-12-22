@@ -47,13 +47,14 @@ final class AppRuntime {
             listener: listener,
             overlay: overlay
         )
+        runtime.overlay.polite = runtime.polite
         runtime.listener.start()
         runtime.watcher.start()
         return runtime
     }
 
     private static func makeOverlay(config: NudgeHoundConfig, quiet: QuietSchedule) -> OverlayController {
-        let ladder = EscalationLadder(delays: config.escalationDelays, lastStage: .sitsOnWindow)
+        let ladder = EscalationLadder(delays: config.escalationDelays, lastStage: .marks)
         return OverlayController(escalations: Escalations(ladder: ladder), quiet: quiet)
     }
 
@@ -79,6 +80,19 @@ final class AppRuntime {
     func tryKnock() {
         let request = NudgeRequest(kind: NudgeKind.attention.rawValue, message: "Knock knock! Click me when you're here.", urgency: Urgency.critical.rawValue)
         _ = self.service.submit(request, source: .menu)
+    }
+
+    static let politeKey = "politeMode"
+
+    var polite: Bool {
+        UserDefaults.standard.bool(forKey: Self.politeKey)
+    }
+
+    func togglePolite() -> Bool {
+        let polite = !self.polite
+        UserDefaults.standard.set(polite, forKey: Self.politeKey)
+        self.overlay.polite = polite
+        return polite
     }
 
     func dismissDog() {
