@@ -1,12 +1,24 @@
 # NudgeHound™
 
-A Mac menu-bar dog that walks onto your screen, over every app and every Space, to nudge you:
-eat something, take a break, look at something suspicious, or come back because something needs you.
+**Stop leaving your coding agents waiting behind Focus mode.**
 
-It doesn't run on a timer. Something calls it: a local HTTP request or a JSON file dropped in a folder.
-Scripts, cron jobs and coding agents can all fetch the dog.
+You start an agent, switch to something else, and come back twenty minutes later to find it stopped after one,
+waiting for a yes. The notification did come. It slid in on another Space, and then it was gone.
 
-This is a proof of concept. See [what's left](#whats-left) at the end.
+NudgeHound sends a dog instead. It lives in your Mac's menu bar and walks onto your screen, over every app and every
+Space, when something needs you: a decision, a failed deploy, lunch.
+
+- **Hard to miss.** It shows over full-screen apps, Focus and Do Not Disturb, and it comes back if you ignore it.
+- **Easy to call.** One local HTTP request or a JSON file in a folder. Scripts, cron jobs and coding agents can all
+  fetch the dog.
+- **Polite when you want.** It has quiet hours, a snooze, and a recall for when the thing is already handled.
+- **Local only.** It listens on 127.0.0.1, asks for a token, and uses no cloud service.
+
+To see the dog, [build and run it](#build-and-run-on-your-mac), then pick **Try: Eat** in the menu. To have it fetch you
+for your agent, add the [Claude Code hook](#claude-code-hook).
+
+> **Status: proof of concept.** You build it from source on a Mac. See [what's left](#whats-left) at the end. The
+> [project page](https://standsure.io/nudgehound.html) has the short tour.
 
 ## How it works
 
@@ -29,7 +41,7 @@ Every trigger goes through `NudgeService`, so plugins can slot in later as one m
 You need Xcode or the Xcode command line tools with Swift 6 (`xcode-select --install`).
 
 ```sh
-git clone git@github.com:stand-sure-org/nudgehound.git
+git clone https://github.com/stand-sure-org/nudgehound.git
 cd nudgehound
 swift test
 swift run NudgeHound
@@ -232,7 +244,7 @@ which is why NudgeHound keeps its own quiet hours and a **Snooze for an hour** m
   something calls for it).
 - Settings in the menu instead of editing `config.json`.
 - Notarization so the app can be shared (Developer ID signing is done).
-- Before open sourcing: decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).
+- Decide whether to register the NudgeHound trademark ([TRADEMARKS.md](TRADEMARKS.md)).
 
 Code is under the [MIT license](LICENSE). NudgeHound™ and the dog are covered by [TRADEMARKS.md](TRADEMARKS.md).
 The menu and speech-bubble icons are Apple SF Symbols drawn by macOS at run time; none are bundled here.
